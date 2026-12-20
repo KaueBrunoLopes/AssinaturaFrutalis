@@ -1,0 +1,16 @@
+name = "frutalis-backup"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Todo dia às 02:00 de Três Lagoas (06:00 UTC)
+[triggers]
+crons = ["0 6 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "frutalis"
+database_id = "COLE_AQUI_O_ID_DO_BANCO"
+
+[[r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "frutalis-backups"

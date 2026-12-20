@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="frutalis-mode" content="live">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frutalis | Assinatura de frutas, legumes e folhas em Três Lagoas</title>
+<meta name="description" content="Frutas, legumes e folhas higienizados e picados, entregues na sua porta em Três Lagoas, MS. Escolha o Pacote Morango, Pitaya ou Framboesa e pague por Pix Automático ou cartão.">
+<meta property="og:title" content="Frutalis | Assinatura de frutas em Três Lagoas">
+<meta property="og:description" content="Fresco, picado e na sua porta toda semana. Pacotes Morango, Pitaya e Framboesa.">
+<meta property="og:image" content="https://frutalis.com.br/img/foto_framboesa.webp">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://frutalis.com.br/">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..800,100&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;
+--deep:#14391f;--green:#1f7a35;--leaf:#8bcf4a;--lime:#dff5b8;--mint:#eef8e9;--cherry:#e8323f;--pit:#e0218a;--pit2:#ff4fa7;--fram:#c8124f;
+--cm:#e8323f;--cp:#e0218a;--cf:#b8124a;
+--bg:#ffffff;--bg2:#f3faef;--card:#ffffff;--ink:#14391f;--mute:#5b6b5e;--line:#e2ecdd;--chip:#eef7e9;
+--sh:0 1px 2px #14391f0d,0 12px 32px -12px #14391f26}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;line-height:1.05;margin:0 0 .4em}
+h2{font-size:clamp(30px,4.4vw,48px)}h3{font-size:22px}
+p{margin:0 0 1em}a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);min-height:44px}
+textarea{min-height:90px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:0;font-weight:700;cursor:pointer;text-decoration:none;background:var(--green);color:#fff;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.red{background:var(--cherry)}.btn.pit{background:var(--pit)}.btn.ghost{background:transparent;border:1.5px solid currentColor;color:inherit}
+.btn.light{background:#fff;color:var(--deep)}.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.btn.zap{background:#1fa855}.btn.fram{background:linear-gradient(135deg,#e8335f,#8e0f3a)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.view{display:none}.view.on{display:block}
+small,.mute{color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+
+/* topo */
+.top{position:sticky;top:0;z-index:20;background:#ffffffd9;backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid #14391f10;color:var(--ink)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:70px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Fraunces",Georgia,serif;font-size:25px;font-weight:700;color:var(--deep)}
+.brand img{width:40px;height:40px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.brand:hover img{transform:rotate(-14deg) scale(1.08)}
+.top nav{display:flex;gap:4px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.top nav button,.top nav a{background:none;border:0;color:var(--ink);cursor:pointer;padding:8px 13px;border-radius:999px;text-decoration:none;font-weight:600;min-height:40px;transition:background .2s}
+.top nav button:hover,.top nav a:not(.btn):hover{background:var(--chip)}
+@media(max-width:760px){.top nav .hide-s{display:none}.top .wrap{gap:8px}.top nav{flex-wrap:nowrap;gap:0}.top nav a,.top nav button{padding:8px;font-size:14px}.brand{font-size:21px}.brand img{width:34px;height:34px;flex:none}}
+@media(max-width:420px){.top nav .hide-xs{display:none}}
+
+/* botões */
+.btn{position:relative;overflow:hidden;box-shadow:0 8px 20px -10px currentColor}
+.btn:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s}
+.btn:hover:after{transform:translateX(120%)}
+.btn.red{background:var(--cherry);color:#fff}
+.btn.ghost{box-shadow:none}
+.btn.light{background:#fff;color:var(--deep)}
+
+/* hero claro */
+.hero{position:relative;background:radial-gradient(60% 70% at 78% 45%,#dff5b8 0%,#eef8e9 45%,#ffffff 80%);color:var(--ink);min-height:min(90vh,800px);display:flex;align-items:center;overflow:hidden}
+.hero .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
+.hero .b1{width:420px;height:420px;background:#ffd1d6;right:8%;top:-80px}
+.hero .b2{width:360px;height:360px;background:#ffd6ec;right:28%;bottom:-120px;animation-delay:-5s}
+.hero .b3{width:300px;height:300px;background:#d9f2a8;left:-80px;top:30%;animation-delay:-9s}
+@keyframes drift{to{transform:translate(40px,30px) scale(1.12)}}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-block:70px}
+.hero h1{font-size:clamp(44px,7vw,92px);max-width:11ch;margin-bottom:20px;font-weight:800;letter-spacing:-.02em;font-variation-settings:"SOFT" 100;color:var(--deep)}
+.hero p{font-size:clamp(17px,1.6vw,20px);max-width:36ch;color:#3f5544}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero .loc{display:inline-flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);border-radius:999px;padding:7px 15px;font-size:14px;font-weight:600;margin-bottom:22px}
+.hero .loc i{width:8px;height:8px;border-radius:50%;background:var(--cherry);box-shadow:0 0 0 0 #e8323f88;animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px #e8323f00}100%{box-shadow:0 0 0 0 #e8323f00}}
+.stickers{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.stickers span{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);padding:8px 14px;border-radius:14px;font-size:14px;font-weight:600;animation:bob 4s ease-in-out infinite}
+.stickers span:nth-child(2){animation-delay:-1.3s}.stickers span:nth-child(3){animation-delay:-2.6s}
+.stickers i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal}
+.stickers svg{width:16px;height:16px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.in-up{opacity:0;transform:translateY(26px);animation:inup .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
+@keyframes inup{to{opacity:1;transform:none}}
+
+/* faixa animada */
+.marquee{background:var(--deep);color:var(--lime);overflow:hidden;white-space:nowrap;padding:16px 0;transform:rotate(-1.2deg);margin:-14px -10px 0;position:relative;z-index:3}
+.marquee div{display:inline-flex;gap:40px;animation:mq 38s linear infinite;font-family:"Fraunces",Georgia,serif;font-size:26px;font-weight:700;font-variation-settings:"SOFT" 100}
+.marquee span{display:inline-flex;align-items:center;gap:40px}
+.marquee span:after{content:"";width:12px;height:12px;border-radius:50%;background:var(--cherry)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* seções */
+.sec{padding:100px 0}
+.sec.alt{background:var(--bg2)}
+.kicker{display:inline-block;background:var(--lime);color:var(--deep);font-weight:700;font-size:14px;border-radius:999px;padding:5px 14px;margin-bottom:16px}
+h2{font-weight:800;letter-spacing:-.015em;font-variation-settings:"SOFT" 100}
+.lead{font-size:18px;color:var(--mute);max-width:60ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-top:36px}
+.step{padding:26px;border-radius:26px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.step:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 24px 40px -20px #14391f40}
+.step b{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;margin-bottom:16px;color:var(--deep)}
+.step b svg{width:26px;height:26px}
+.step:nth-child(1) b{background:#ffe1e4}.step:nth-child(2) b{background:var(--lime)}.step:nth-child(3) b{background:#ffe3f1}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:60px;align-items:center}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.photo{position:relative;border-radius:36px;overflow:hidden;aspect-ratio:4/4.4;box-shadow:0 40px 70px -35px #14391f66;transform:rotate(1.5deg)}
+.photo img{width:100%;height:115%;object-fit:cover;display:block;will-change:transform}
+.photo .tag2{position:absolute;left:18px;bottom:18px;background:#fff;border-radius:16px;padding:10px 16px;font-weight:700;box-shadow:var(--sh)}
+.ticks{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px}
+.ticks li{display:flex;gap:12px;align-items:flex-start}
+.ticks li:before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' stroke='%2314391f' stroke-width='3' fill='none'/%3E%3C/svg%3E") center/16px no-repeat;margin-top:2px}
+
+/* planos refinados */
+.freq{display:inline-flex;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);border-radius:999px;padding:5px;gap:4px;margin:26px 0 36px;flex-wrap:wrap;position:relative}
+.freq button{border:0;background:none;border-radius:999px;padding:10px 20px;font-weight:700;cursor:pointer;min-height:44px;transition:background .25s,color .25s}
+.freq button.on{background:var(--deep);color:#fff}
+.freq em{font-style:normal;font-size:12px;margin-left:6px;background:var(--lime);color:var(--deep);border-radius:999px;padding:2px 7px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px;align-items:stretch;perspective:1200px}
+.plan{--a:var(--cherry);--t:#fff0f1;position:relative;border-radius:34px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 4px #14391f0a,0 30px 60px -30px #14391f40;display:flex;flex-direction:column;overflow:hidden;transition:transform .25s ease-out,box-shadow .3s;transform-style:preserve-3d}
+.plan:hover{box-shadow:0 2px 4px #14391f0a,0 40px 70px -30px color-mix(in srgb,var(--a) 55%,transparent)}
+.plan .vis{position:relative;height:190px;background:var(--t);display:grid;place-items:center;overflow:hidden}
+.plan .vis:before{content:"";position:absolute;inset:0;background-image:radial-gradient(color-mix(in srgb,var(--a) 22%,transparent) 1.5px,transparent 1.6px);background-size:18px 18px;opacity:.6}
+.plan .art{position:relative;width:240px;height:172px;object-fit:contain;filter:drop-shadow(0 18px 18px color-mix(in srgb,var(--a) 35%,transparent));animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(4deg)}}
+.plan .body{padding:26px 30px 30px;display:flex;flex-direction:column;flex:1}
+.plan h3{font-size:30px;margin:10px 0 6px;font-weight:800;font-variation-settings:"SOFT" 100}
+.plan .tier{align-self:flex-start;display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;padding:5px 12px;background:var(--t);color:var(--a)}
+.plan .desc{color:var(--mute);margin:0}
+.plan .price{font-family:"Fraunces",Georgia,serif;font-size:50px;font-weight:800;line-height:1;margin:22px 0 4px;color:var(--a);font-variant-numeric:tabular-nums}
+.plan .price small{font-family:"Plus Jakarta Sans",sans-serif;font-size:15px;font-weight:600;color:var(--mute)}
+.plan .per{font-size:14px;color:var(--mute)}
+.plan hr{border:0;border-top:1px dashed var(--line);margin:22px 0 0}
+.plan ul{margin:20px 0 28px}
+.plan .ticks li:before{background-color:var(--t);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' stroke='%2314391f' stroke-width='3' fill='none'/%3E%3C/svg%3E")}
+.plan .btn{margin-top:auto;background:var(--a);color:#fff;width:100%}
+.p-morango{--a:#e8323f;--t:#ffe9eb}
+.p-pitaya{--a:#d81b84;--t:#ffe6f3}
+.p-framboesa{--a:#c8124f;--t:#ffe0ea;border:0;translate:0 -16px;scale:1.045;z-index:1;color:#fff;background:linear-gradient(165deg,#d4155a 0%,#b10f47 55%,#8d0c39 100%);box-shadow:0 0 0 3px #ffd36a,0 0 0 9px #c8124f22,0 40px 80px -24px #c8124f99;animation:glow 3.2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 3px #ffe08a,0 0 0 14px #c8124f14,0 50px 90px -24px #c8124fbb}}
+.p-framboesa:hover{box-shadow:0 0 0 3px #ffd36a,0 0 0 12px #c8124f22,0 50px 90px -20px #c8124fcc}
+.p-framboesa .vis{height:210px;background:radial-gradient(circle at 50% 60%,#fff 0%,#ffe3ec 45%,#ffbfd3 100%)}
+.p-framboesa .vis:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff8c 50%,transparent 65%);transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.p-framboesa .art{width:270px;height:190px}
+.p-framboesa .body{color:#fff}
+.p-framboesa h3,.p-framboesa .price{color:#fff}
+.p-framboesa .desc,.p-framboesa .per,.p-framboesa .price small{color:#ffd6e3}
+.p-framboesa .tier{background:#ffd36a;color:#6b0827}
+.p-framboesa hr{border-color:#ffffff33}
+.p-framboesa .ticks li{color:#fff}
+.p-framboesa .ticks li:before{background-color:#ffd36a}
+.p-framboesa .btn{background:#fff;color:#b10f47;box-shadow:0 12px 26px -10px #0006}
+.p-framboesa .btn:hover{background:#ffd36a;color:#6b0827}
+.top-badge{position:absolute;right:16px;top:16px;z-index:3;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ffe08a,#f5b82e);color:#5a0720;font-size:12.5px;font-weight:800;letter-spacing:.02em;padding:7px 14px 7px 11px;border-radius:999px;box-shadow:0 8px 18px -6px #8d0c3988}
+.top-badge svg{width:15px;height:15px}
+@media(max-width:700px){.p-framboesa{translate:none;scale:none}}
+
+.zone{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.zone span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 15px;font-size:14px;font-weight:600;transition:background .2s,transform .2s}
+.zone span:hover{background:var(--lime);transform:translateY(-2px)}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 22px;margin-bottom:10px;transition:box-shadow .3s}
+.faq details[open]{box-shadow:var(--sh)}
+.faq summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--lime);font-size:20px;line-height:1;transition:transform .3s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq p{margin:12px 0 0;color:var(--mute)}
+.cta-band{background:var(--lime);border-radius:40px;padding:clamp(32px,6vw,64px);display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.cta-band h2{margin:0;max-width:16ch}
+footer{background:var(--mint);color:var(--ink);padding:56px 0 46px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center}
+footer a{color:var(--deep);font-weight:600}
+footer .credits{margin-top:22px;font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}footer .tooru{font-size:13px;color:var(--ink)}footer .tooru b{font-weight:800;letter-spacing:.02em}footer .credits a{font-weight:500;color:var(--mute);text-decoration:underline}
+
+/* entrada ao rolar */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.reveal.seen{opacity:1;transform:none}
+.plan.seen{transition:transform .25s ease-out,box-shadow .3s}
+.plan .vis .lf{position:absolute;width:150px;left:-26px;bottom:-56px;transform:rotate(28deg);opacity:.95;filter:drop-shadow(0 10px 14px #14391f33)}
+.p-pitaya .vis .lf{left:auto;right:-30px;bottom:-50px;transform:rotate(-30deg)}
+.p-framboesa .vis .lf{width:170px;left:-20px;top:-60px;bottom:auto;transform:rotate(150deg)}
+.cta-band:before{content:"";position:absolute;right:-40px;top:-60px;width:240px;height:240px;background:url(img/leaf_calathea.webp) center/contain no-repeat;transform:rotate(-25deg);opacity:.9}
+.cta-band>*{position:relative}
+@media (prefers-reduced-motion:reduce){.reveal,.in-up{opacity:1!important;transform:none!important;animation:none!important}.marquee div,.hero .blob,.stickers span,.plan .art{animation:none!important}}
+
+/* checkout */
+.co{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;padding:40px 0 80px;align-items:start}
+@media(max-width:900px){.co{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;margin-bottom:20px}
+.box h3{display:flex;gap:12px;align-items:center}
+.box h3 b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font:700 15px "Plus Jakarta Sans",sans-serif}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.pick label{margin:0;display:flex;gap:12px;align-items:center;padding:16px;border:2px solid var(--line);border-radius:16px;cursor:pointer;font-weight:500;min-height:60px}
+.pick input{width:20px;height:20px;min-height:0;accent-color:var(--green);flex:none}
+.pick label:has(input:checked){border-color:var(--green);background:var(--chip)}
+.pick label.pm:has(input:checked){border-color:var(--cherry)}
+.pick label.pp:has(input:checked){border-color:var(--pit);background:light-dark(#fde7f2,#2a1020)}
+.pick label.pf:has(input:checked){border-color:var(--cf);background:light-dark(#fde6ec,#2a0c16)}
+.pick strong{display:block}
+.sum{position:sticky;top:90px}
+.sum .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.sum .tot{font-family:"Fraunces",Georgia,serif;font-size:34px;font-weight:800;color:var(--green)}
+.ok{text-align:center;padding:60px 20px}
+.ok .big{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:var(--leaf);display:grid;place-items:center}
+
+/* painel */
+.adm{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 68px)}
+.side{background:var(--bg2);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.side a{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;text-decoration:none;font-weight:600;color:var(--mute)}
+.side a svg{width:20px;height:20px;flex:none}
+.side a.on{background:var(--green);color:#fff}
+.side a:not(.on):hover{background:var(--chip);color:var(--ink)}
+.side .foot{margin-top:auto;font-size:12px;color:var(--mute);padding:12px}
+@media(max-width:860px){.adm{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px;position:sticky;top:68px;z-index:5}.side a{flex:none;padding:9px 12px}.side .foot{display:none}}
+.main{padding:28px clamp(16px,3vw,36px) 80px}
+.main h2{font-size:clamp(28px,3.4vw,38px)}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi strong{display:block;font-weight:800;font-family:"Fraunces",Georgia,serif;font-size:38px;line-height:1.1;margin-top:6px}
+.kpi.warn strong{color:var(--cherry)}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+@media(max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}}
+.bars .r{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.bars .t{display:flex;height:24px;border-radius:8px;overflow:hidden;background:var(--chip)}
+.bars .t i{display:block;height:100%}
+.bm{background:var(--cherry)}.bp{background:var(--pit)}.bf{background:var(--cf)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
+.tools input,.tools select{width:auto;flex:1 1 180px}
+.seg{display:inline-flex;background:var(--chip);border-radius:12px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:8px 12px;border-radius:9px;cursor:pointer;font-weight:600;font-size:14px;min-height:38px}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px #0002}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--bg2)}
+tr:last-child td{border-bottom:0}
+td select{width:auto;min-height:36px;padding:5px 8px;font-size:14px;border-radius:9px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.t-m{background:#fde4e5;color:#a3121a}.t-p{background:#fbe0ef;color:#9c0d5a}.t-f{background:#ffdfe9;color:#a10f42}
+.s-ativa,.s-entregue,.s-emdia{background:#dcf2d2;color:#1d5e14}
+.s-pausada,.s-agendado{background:#e6ecf5;color:#2b4a74}
+.s-cancelada,.s-atrasado,.s-falhou{background:#fde2e2;color:#a3121a}
+.s-pendente,.s-preparando{background:#fff1d1;color:#7a5200}
+.s-emrota{background:#dff3ff;color:#0b5a83}.s-pulado{background:#eee;color:#555}
+.icon-btn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.icon-btn.z{background:#1fa855;border-color:#1fa855;color:#fff}
+.icon-btn svg{width:18px;height:18px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .dh{font-size:12px;color:var(--mute);text-align:center;padding:4px 0;font-weight:600}
+.cal .d{min-height:96px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px}
+.cal .d.out{opacity:.4}.cal .d.today{border:2px solid var(--green)}.cal .d.sel{background:var(--chip);border-color:var(--leaf)}
+.cal .d .n{font-weight:700;font-size:14px}
+.cal .c{font-size:12px;border-radius:6px;padding:2px 6px;color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.cal .d{min-height:64px}.cal .c{font-size:10px;padding:1px 3px}.cal .c span{display:none}}
+.day-list .o{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.day-list .o div{flex:1}
+.tpl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:16px}
+@media(max-width:760px){.tpl{grid-template-columns:minmax(0,1fr)}}
+.bubble{background:light-dark(#dcf8c6,#1f3b26);border-radius:14px 14px 14px 4px;padding:12px 14px;white-space:pre-wrap;font-size:15px}
+.vars{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}
+.vars code{background:var(--chip);padding:3px 8px;border-radius:6px;font-size:13px}
+.modal{position:fixed;inset:0;background:#14391f66;backdrop-filter:blur(4px);display:none;place-items:center;z-index:50;padding:16px}
+.modal.on{display:grid}
+.modal .in{background:var(--bg);border-radius:24px;padding:24px;max-width:640px;width:100%;max-height:90vh;overflow:auto}
+.modal .x{float:right}
+.zl{display:flex;flex-direction:column;gap:12px}
+.zl .m{border:1px solid var(--line);border-radius:16px;padding:14px}
+.zl .m h4{margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.gw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.gw label{border:2px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;font-weight:400;margin:0}
+.gw label:has(input:checked){border-color:var(--green);background:var(--chip)}
+.gw input{width:auto;min-height:0;margin-right:6px}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:10px;height:60px;padding:0 18px;border-radius:999px;background:#25d366;color:#fff;text-decoration:none;font-weight:700;box-shadow:0 12px 30px -8px #0d351888;transition:transform .2s}
+.fab:hover{transform:translateY(-2px) scale(1.03)}
+.fab svg{width:30px;height:30px;flex:none}
+.fab[hidden]{display:none}
+@media(max-width:600px){.fab span{display:none}.fab{width:60px;padding:0;justify-content:center}}
+.toast{visibility:hidden;position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--deep);color:#fff;padding:12px 20px;border-radius:999px;z-index:60;transition:transform .3s;font-weight:600}
+.toast.on{visibility:visible;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio"><img src="logo.png" alt="">Frutalis</a>
+    <nav id="nav">
+      <button class="hide-s" data-go="como">Como funciona</button>
+      <button class="hide-s" data-go="planos">Planos</button>
+      <a href="#minha-assinatura">Minha assinatura</a>
+      <a class="hide-xs" href="#painel">Painel</a>
+      <a class="btn sm red" href="#assinar">Assinar</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ SITE ============ -->
+<div id="v-site" class="view">
+  <section class="hero">
+    <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <span class="loc in-up"><i></i>Entregas em Três Lagoas, MS</span>
+      <h1 class="in-up" style="--d:.08s">Fresco, picado e na sua porta toda semana.</h1>
+      <p class="in-up" style="--d:.16s">Frutas, legumes e folhas selecionados, higienizados e prontos para usar. Você escolhe o pacote e o dia, a Frutalis cuida do resto.</p>
+      <div class="ctas in-up" style="--d:.24s">
+        <a class="btn red" href="#assinar">Quero assinar</a>
+        <button class="btn ghost" data-go="planos">Ver os pacotes</button>
+      </div>
+      <div class="stickers in-up" style="--d:.34s">
+        <span><i style="background:#ffe1e4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>Higienizado e pronto</span>
+        <span><i style="background:#dff5b8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>Frutas, legumes e folhas</span>
+        <span><i style="background:#ffe3f1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>Sem fidelidade</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div>
+    <span>Frutas da estação</span><span>Legumes picados</span><span>Folhas higienizadas</span><span>Pré-prontos</span><span>Pacote Morango</span><span>Pacote Pitaya</span><span>Pacote Framboesa</span><span>Entrega agendada</span>
+    <span>Frutas da estação</span><span>Legumes picados</span><span>Folhas higienizadas</span><span>Pré-prontos</span><span>Pacote Morango</span><span>Pacote Pitaya</span><span>Pacote Framboesa</span><span>Entrega agendada</span>
+  </div></div>
+
+  <section class="sec" id="como">
+    <div class="wrap split">
+      <div>
+        <span class="kicker reveal">Como funciona</span>
+        <h2 class="reveal" style="--d:.05s">Sua rotina saudável no piloto automático</h2>
+        <p class="lead reveal" style="--d:.1s">Você escolhe o pacote e a frequência uma vez. A Frutalis seleciona, corta, embala e entrega. Sem fila, sem desperdício e sem esquecer.</p>
+        <div class="steps">
+          <div class="step reveal" style="--d:.1s"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 9h18l-2 11H5z"/><path d="M8 9l4-6 4 6"/></svg></b><h3>Escolha o pacote</h3><p class="mute">Morango para o dia a dia, Pitaya premium ou Framboesa, o mais completo.</p></div>
+          <div class="step reveal" style="--d:.2s"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></b><h3>Defina o ritmo</h3><p class="mute">Semanal, quinzenal ou mensal, no dia da semana que for melhor.</p></div>
+          <div class="step reveal" style="--d:.3s"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 9h5l3 3v4h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></b><h3>Receba e aproveite</h3><p class="mute">Avisamos no WhatsApp antes de sair. Pausar ou pular uma semana leva um clique.</p></div>
+        </div>
+      </div>
+      <div class="photo reveal" style="--d:.15s"><img id="parallax" src="copos.jpg" alt="Copos de frutas picadas Frutalis: mamão, melão, melancia e abacaxi"><span class="tag2">Porções prontas para comer</span></div>
+    </div>
+  </section>
+
+  <section class="sec alt" id="planos">
+    <div class="wrap">
+      <span class="kicker reveal">Pacotes</span>
+      <h2 class="reveal" style="--d:.05s">Três pacotes, do essencial ao completo</h2>
+      <p class="lead reveal" style="--d:.1s">Frutas, legumes, folhas e pré-prontos que mudam conforme a safra. Escolha a frequência para ver o valor.</p>
+      <div class="freq reveal" id="freqSite" style="--d:.15s"></div>
+      <div class="plans" id="plansSite"></div>
+      <p class="note" style="margin-top:22px">Valores e itens de exemplo, ajustáveis no painel.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap split">
+      <div>
+        <span class="kicker reveal">Por que Frutalis</span>
+        <h2 class="reveal" style="--d:.05s">Feito para quem não tem tempo a perder</h2>
+        <ul class="ticks">
+          <li class="reveal" style="--d:.1s">Frutas, legumes e folhas da estação, selecionados no dia e higienizados</li>
+          <li class="reveal" style="--d:.16s">Porções prontas para a lancheira, o escritório, o pós-treino e a cozinha</li>
+          <li class="reveal" style="--d:.22s">Pagamento recorrente pelo Asaas: Pix Automático ou cartão de crédito</li>
+          <li class="reveal" style="--d:.28s">Pule uma entrega, pause ou troque de pacote quando quiser</li>
+          <li class="reveal" style="--d:.34s">Lembretes e avisos de entrega direto no seu WhatsApp</li>
+        </ul>
+      </div>
+      <div class="reveal" style="--d:.1s">
+        <h3>Onde entregamos</h3>
+        <p class="mute">Três Lagoas e região. Confira alguns bairros atendidos:</p>
+        <div class="zone" id="zone"></div>
+        <h3 style="margin-top:30px">Dias de entrega</h3>
+        <div class="zone" id="daysSite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec alt">
+    <div class="wrap faq" style="max-width:860px">
+      <span class="kicker reveal">Dúvidas</span>
+      <h2 class="reveal">Perguntas frequentes</h2>
+      <details class="reveal"><summary>Posso cancelar quando quiser?</summary><p>Sim. Não há fidelidade: você pausa ou cancela pela área do assinante ou pelo WhatsApp, e a cobrança seguinte não acontece.</p></details>
+      <details class="reveal"><summary>E se eu viajar?</summary><p>Pule as entregas das semanas em que estiver fora. O valor dessas entregas não é cobrado.</p></details>
+      <details class="reveal"><summary>Como é feito o pagamento?</summary><p>A cobrança é recorrente e automática pelo Asaas, por Pix Automático ou cartão de crédito, conforme a frequência escolhida.</p></details>
+      <details class="reveal"><summary>O que vem em cada pacote?</summary><p>O Morango traz frutas da estação picadas para o dia a dia. O Pitaya é premium, com frutas nobres e porções maiores. O Framboesa é o mais completo: frutas já picadas, pacotes de legumes e folhas higienizados e itens pré-prontos, em maior quantidade e qualidade. A composição muda com a safra.</p></details>
+      <details class="reveal"><summary>Atendem empresas?</summary><p>Sim. Fale com a gente pelo WhatsApp para montar um plano para a sua equipe.</p></details>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:20px">
+    <div class="wrap"><div class="cta-band reveal">
+      <h2>Comece a receber na próxima semana</h2>
+      <a class="btn red" href="#assinar">Montar minha assinatura</a>
+    </div></div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#inicio"><img src="logo.png" alt="">Frutalis</a>
+      <span>Três Lagoas, MS · <a href="https://www.instagram.com/frutalis.ms" target="_blank" rel="noopener">@frutalis.ms</a> · (67) 9280-9542</span>
+      <span><a href="#painel">Acesso do painel</a></span>
+    </div>
+    <p class="wrap credits"><span>© 2026 Frutalis · Frutas 3D: Poly Haven, licença CC0.</span><span class="tooru">Uma solução <b>Tooru</b></span></p>
+  </footer>
+</div>
+
+<!-- ============ ASSINAR ============ -->
+<div id="v-assinar" class="view">
+  <div class="wrap">
+    <form id="coForm" class="co" novalidate>
+      <div>
+        <h2 style="margin-top:10px">Monte sua assinatura</h2>
+        <div class="box">
+          <h3><b>1</b>Pacote</h3>
+          <div class="pick" id="coPlan"></div>
+        </div>
+        <div class="box">
+          <h3><b>2</b>Frequência e dia</h3>
+          <div class="pick" id="coFreq"></div>
+          <label style="margin-top:18px" for="coDay">Dia da semana para receber</label>
+          <select id="coDay"></select>
+        </div>
+        <div class="box">
+          <h3><b>3</b>Seus dados</h3>
+          <div class="grid2">
+            <div><label for="coName">Nome completo</label><input id="coName" autocomplete="name" required></div>
+            <div><label for="coPhone">WhatsApp</label><input id="coPhone" inputmode="tel" autocomplete="tel" placeholder="(67) 99999-0000" required></div>
+            <div><label for="coCpf">CPF</label><input id="coCpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="18"></div>
+            <div><label for="coEmail">E-mail</label><input id="coEmail" type="email" autocomplete="email"></div>
+            <div><label for="coBairro">Bairro</label><select id="coBairro"></select></div>
+          </div>
+          <div style="margin-top:14px"><label for="coAddr">Endereço com número e complemento</label><input id="coAddr" autocomplete="street-address" required></div>
+          <input id="coSite" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+          <div style="margin-top:14px"><label for="coObs">Observações (alergias, preferências, portaria)</label><textarea id="coObs"></textarea></div>
+        </div>
+        <div class="box">
+          <h3><b>4</b>Pagamento recorrente</h3>
+          <div class="pick" id="coPay">
+            <label><input type="radio" name="pay" id="payPix" value="pix" checked><span><strong>Pix Automático</strong><small>Débito autorizado uma vez</small></span></label>
+            <label><input type="radio" name="pay" id="payCard" value="cartao"><span><strong>Cartão de crédito</strong><small>Cobrança automática</small></span></label>
+          </div>
+          <p class="note" style="margin:14px 0 0">Ao confirmar, você vai para o ambiente seguro do Asaas para pagar. Os dados do cartão são digitados direto no Asaas.</p>
+        </div>
+      </div>
+      <aside class="box sum" id="coSum"></aside>
+    </form>
+    <div id="coOk" class="ok" hidden></div>
+  </div>
+</div>
+
+<!-- ============ MINHA ASSINATURA ============ -->
+<div id="v-conta" class="view">
+  <div class="wrap" style="max-width:760px;padding-block:40px 80px">
+    <h2>Minha assinatura</h2>
+    <p class="lead">Digite o WhatsApp usado na assinatura para ver as próximas entregas, pular uma semana ou pausar.</p>
+    <form id="acForm" class="tools" style="margin-top:20px">
+      <input id="acPhone" inputmode="tel" placeholder="(67) 99999-0000" aria-label="WhatsApp">
+      <button class="btn">Entrar</button>
+    </form>
+    <div id="acOut"></div>
+  </div>
+</div>
+
+<!-- ============ PAINEL ============ -->
+<div id="v-admin" class="view">
+  <div class="adm">
+    <nav class="side" id="side"></nav>
+    <div class="main" id="main"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="in" id="modalIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/RoomEnvironment.js"></script>
+<script src="fruits3d.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
