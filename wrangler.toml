@@ -8,7 +8,7 @@ SITE_URL = "https://frutalis.com.br"
 [[d1_databases]]
 binding = "DB"
 database_name = "frutalis"
-database_id = "COLE_AQUI_O_ID_DO_BANCO"
+database_id = "9baa051f-b41f-4a67-9162-968f6ef8cbda"
 migrations_dir = "migrations"
 
 [[r2_buckets]]

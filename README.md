@@ -46,7 +46,7 @@ npx wrangler d1 time-travel restore frutalis --timestamp=2026-12-20T15:00:00-04:
 2. No Registro.br, troque os servidores DNS do domínio pelos dois que a Cloudflare mostrar. A troca leva de minutos a algumas horas.
 
 ### 2. Banco de dados e backups
-1. **Storage & Databases > D1 > Create**: nome `frutalis`. Copie o **Database ID** e coloque nos dois `wrangler.toml` (raiz e `backup-worker/`), no lugar de `COLE_AQUI_O_ID_DO_BANCO`.
+1. **Storage & Databases > D1 > Create**: nome `frutalis`. O **Database ID** já está nos dois `wrangler.toml` (raiz e `backup-worker/`).
 2. Abra o banco, vá em **Console**, cole o conteúdo de `migrations/0001_init.sql` e execute.
 3. **R2 > Create bucket**: nome `frutalis-backups`.
 4. Recomendado: plano **Workers Paid** (US$ 5/mês) para ter 30 dias de Time Travel.
