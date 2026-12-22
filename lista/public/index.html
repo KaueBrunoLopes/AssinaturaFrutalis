@@ -7,12 +7,12 @@
 <meta name="description" content="A Frutalis prepara uma novidade para 2027. Entre na lista, receba o convite antes e garanta seu desconto.">
 <meta property="og:title" content="Vem novidade aí, e você pode chegar antes">
 <meta property="og:description" content="Entre na lista da Frutalis, receba o convite antes de todo mundo e garanta seu desconto.">
-<meta property="og:image" content="https://frutalis.com.br/img/lista_capa.jpg">
-<meta property="og:url" content="https://frutalis.com.br/">
+<meta property="og:image" content="https://frutalis2027.pages.dev/img/lista_capa.jpg">
+<meta property="og:url" content="https://frutalis2027.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://frutalis.com.br/">
+<link rel="canonical" href="https://frutalis2027.pages.dev/">
 <link rel="icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -361,7 +361,7 @@ $('form').addEventListener('submit', async ev => {
       if (!r.ok || !j.ok) throw new Error(j.error || 'Não foi possível salvar agora. Tente de novo em instantes.');
     }
     $('oi').textContent = `Pronto, ${nome.split(/\s+/)[0]}!`;
-    $('amigo').href = 'https://wa.me/?text=' + encodeURIComponent('Entrei na lista da Frutalis. Vem novidade em 2027, com convite e desconto só para quem está na lista. Vem junto: https://frutalis.com.br/?utm_source=amigo');
+    $('amigo').href = 'https://wa.me/?text=' + encodeURIComponent('Entrei na lista da Frutalis. Vem novidade em 2027, com convite e desconto só para quem está na lista. Vem junto: ' + (PREVIA ? 'https://frutalis2027.pages.dev' : location.origin) + '/?utm_source=amigo');
     $('aviso').hidden = !PREVIA;
     $('form').hidden = true; $('form').reset();
     $('ok').hidden = false; $('ok').focus({ preventScroll: true });

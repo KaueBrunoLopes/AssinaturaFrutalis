@@ -631,7 +631,6 @@ function vCfg() {
     <div class="grid2"><div><label>Assinaturas com cobrança no Asaas</label><p style="margin:8px 0 0"><b>${db.subs.filter(s => s.asaas?.subscription && !s.asaasClosed).length}</b></p></div>
     <div><label>Avisos do Asaas com erro</label><p style="margin:8px 0 0"><b>${sync.eventErrors || 0}</b> ${sync.eventErrors ? '<button class="btn sm ghost" id="reproc">Processar de novo</button>' : ''}</p></div></div>
     <p class="note" style="margin-top:12px">Formas aceitas: Pix Automático e cartão de crédito. Todas as cobranças são mensais; a frequência de entrega só muda o valor do mês. Mudar o preço vale para novas assinaturas.</p></div>
-  <div class="box"><h3>Lista de pré-lançamento</h3><p class="mute">Quem se inscreveu na página de 2027, com e-mail e WhatsApp.</p><a class="btn" href="/admin/lista/">Ver inscritos</a></div>
   <div class="box"><h3>Backups</h3><p class="mute">O banco guarda 30 dias de histórico para restauração, e uma cópia completa é feita todo dia de madrugada. Você também pode baixar uma cópia agora.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="/api/admin/backup">Baixar backup agora</a><label class="btn ghost" style="cursor:pointer">Restaurar de um arquivo<input type="file" id="restFile" accept="application/json" hidden></label></div></div>`
   : `<div class="box"><h3>Pagamentos: Asaas</h3><p class="mute">Na versão no ar, cada nova assinatura do site cria o cliente e a cobrança recorrente no Asaas, e os avisos do Asaas atualizam o status de pagamento aqui no painel.</p>

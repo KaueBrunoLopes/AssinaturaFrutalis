@@ -27,7 +27,7 @@ span{overflow-wrap:anywhere}small{display:block;color:#5b6b5e}
 <main>
 <h1>Lista de pré-lançamento</h1>
 <p id="count" role="status">Carregando...</p>
-<div class="bar"><input id="q" type="search" placeholder="Buscar por nome, e-mail ou WhatsApp" aria-label="Buscar"><a class="btn" href="/api/admin/lista?csv=1">Baixar planilha</a></div>
+<div class="bar"><input id="q" type="search" placeholder="Buscar por nome, e-mail ou WhatsApp" aria-label="Buscar"><a class="btn" href="/inscritos/dados?csv=1">Baixar planilha</a></div>
 <ul id="rows" hidden></ul>
 </main>
 <script>
@@ -47,7 +47,7 @@ function draw() {
     const del = el('button', 'Apagar', { type: 'button', ariaLabel: `Apagar ${l.name}` });
     del.onclick = async () => {
       if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'Confirmar?'; setTimeout(() => { del.dataset.sure = ''; del.textContent = 'Apagar'; }, 4000); return; }
-      const r = await fetch('/api/admin/lista?id=' + encodeURIComponent(l.id), { method: 'DELETE' });
+      const r = await fetch('/inscritos/dados?id=' + encodeURIComponent(l.id), { method: 'DELETE' });
       if (r.ok) { leads = leads.filter(x => x !== l); draw(); } else del.textContent = 'Não apagou';
     };
     li.append(who, mail, el('a', fone(l.phone), { className: 'btn', href: 'https://wa.me/55' + l.phone, target: '_blank', rel: 'noopener' }), del);
@@ -55,7 +55,7 @@ function draw() {
   }));
 }
 $('q').oninput = draw;
-fetch('/api/admin/lista').then(r => r.json()).then(j => { if (!j.ok) throw Error(j.error); leads = j.leads; draw(); })
+fetch('/inscritos/dados').then(r => r.json()).then(j => { if (!j.ok) throw Error(j.error); leads = j.leads; draw(); })
   .catch(e => { $('count').textContent = 'Não foi possível carregar: ' + e.message; });
 }
 </script>
