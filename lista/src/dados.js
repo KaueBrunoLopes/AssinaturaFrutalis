@@ -1,7 +1,7 @@
 // GET /inscritos/dados: inscritos em JSON, ou em planilha com ?csv=1
 // DELETE /inscritos/dados?id=...: apaga um inscrito (pedido de exclusão, LGPD)
-import { json, handle, HttpError } from '../_lib/util.js';
-import { listLeads } from '../_lib/leads.js';
+import { json, handle, HttpError } from './util.js';
+import { listLeads } from './leads.js';
 
 const TZ = { timeZone: 'America/Campo_Grande' };
 // Aspas em tudo, e apóstrofo na frente do que o Excel leria como fórmula

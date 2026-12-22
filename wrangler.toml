@@ -1,16 +1,23 @@
-name = "frutalis"
-pages_build_output_dir = "public"
+# Lista de 2027: Worker com arquivos estáticos. É o que "npx wrangler deploy" publica a partir da raiz.
+# Só a pasta lista/ vai ao ar. A plataforma (public/, functions/) usa wrangler.plataforma.toml.
+name = "frutalis2027"
+main = "lista/src/index.js"
 compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+# Não apagar o que for criado no painel da Cloudflare (SENHA_INSCRITOS)
+keep_vars = true
 
-[vars]
-SITE_URL = "https://frutalis.com.br"
+[assets]
+directory = "lista/public"
+binding = "ASSETS"
+not_found_handling = "404-page"
+# O código roda antes dos arquivos na página inicial (preenche o endereço do site nas etiquetas
+# de compartilhamento), na API e na área dos inscritos, que pede senha
+run_worker_first = ["/", "/api/*", "/inscritos", "/inscritos/*"]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "frutalis"
 database_id = "9baa051f-b41f-4a67-9162-968f6ef8cbda"
 migrations_dir = "migrations"
-
-[[r2_buckets]]
-binding = "BACKUPS"
-bucket_name = "frutalis-backups"
