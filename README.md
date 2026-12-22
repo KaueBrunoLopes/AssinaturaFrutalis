@@ -46,12 +46,14 @@ npx wrangler d1 time-travel restore frutalis --timestamp=2026-12-20T15:00:00-04:
 2. No Registro.br, troque os servidores DNS do domínio pelos dois que a Cloudflare mostrar. A troca leva de minutos a algumas horas.
 
 ### 2. Banco de dados e backups
-1. **Storage & Databases > D1 > Create**: nome `frutalis`. O **Database ID** já está nos dois `wrangler.toml` (raiz e `backup-worker/`).
+1. **Storage & Databases > D1 > Create**: nome `frutalis`. O **Database ID** já está em `wrangler.plataforma.toml` e em `backup-worker/wrangler.toml`.
 2. Abra o banco, vá em **Console**, cole o conteúdo de `migrations/0001_init.sql` e execute.
 3. **R2 > Create bucket**: nome `frutalis-backups`.
 4. Recomendado: plano **Workers Paid** (US$ 5/mês) para ter 30 dias de Time Travel.
 
 ### 3. Site
+> Enquanto a lista de 2027 estiver no ar, o `wrangler.toml` da raiz é o dela e o da plataforma fica em `wrangler.plataforma.toml`. No lançamento, a publicação da plataforma precisa ser preparada antes de seguir estes passos.
+
 1. **Workers & Pages > Create > Pages > Connect to Git** e escolha este repositório.
 2. Build command: vazio. Build output directory: `public`.
 3. Em **Settings > Variables and Secrets** do projeto, crie como **Secret**:
@@ -103,21 +105,15 @@ O mesmo `public/app.js` roda como protótipo (dados de exemplo no navegador) qua
 
 ## Lista de pré-lançamento (site temporário)
 
-A pasta `lista/` é um site separado da plataforma: `frutalis2027.pages.dev`. Ele não contém nenhum arquivo da plataforma, dos pacotes ou dos preços, e não depende do domínio, do R2, do Asaas nem do Access.
+A pasta `lista/` é um site separado da plataforma, publicado como Worker com arquivos estáticos em `frutalis2027.<conta>.workers.dev`. Ele não contém nenhum arquivo da plataforma, dos pacotes ou dos preços, e não depende do domínio, do R2, do Asaas nem do Access.
 
-**Publicar:** Workers & Pages > Create application > Pages > Import an existing Git repository, e escolha este repositório.
-- Project name: `frutalis2027` (vira o endereço)
-- Production branch: `main`
-- Build command: `exit 0`
-- Build output directory: `public`
-- Root directory (advanced) > Path: `lista`
+**Publicar:** Workers & Pages > Create application > GitHub, e escolha este repositório. Troque só o nome do projeto para `frutalis2027` (vira o endereço) e deixe o resto como está: sem build command, deploy command `npx wrangler deploy`, raiz `/`. O `wrangler.toml` da raiz publica apenas `lista/`, e cada mudança na `main` publica de novo.
 
-**Ver os inscritos:** em Settings > Variables and Secrets, crie o segredo `SENHA_INSCRITOS` (12 caracteres ou mais) e publique de novo. Depois abra `/inscritos/`, com usuário `frutalis` e essa senha. Dá para buscar, chamar no WhatsApp, apagar e baixar a planilha.
+**Ver os inscritos:** em Settings > Variables and Secrets, crie o segredo `SENHA_INSCRITOS` (tipo Secret, 12 caracteres ou mais) e clique em Deploy. Depois abra `/inscritos/`, com usuário `frutalis` e essa senha. Dá para buscar, chamar no WhatsApp, apagar e baixar a planilha.
 
 - Os inscritos ficam na tabela `leads` do mesmo banco D1 da plataforma e entram nos backups dela.
-- A lista fecha em 31/01/2027 às 23h59 (Três Lagoas). Para mudar, altere `FECHA` em `lista/functions/_lib/leads.js` e em `lista/public/index.html`, além dos textos.
-- Para saber de onde veio cada inscrito, divulgue com `?utm_source=`, por exemplo `frutalis2027.pages.dev/?utm_source=instagram`.
-- Se o endereço final for outro, troque `frutalis2027.pages.dev` no topo de `lista/public/index.html` (imagem de compartilhamento).
+- A lista fecha em 31/01/2027 às 23h59 (Três Lagoas). Para mudar, altere `FECHA` em `lista/src/leads.js` e em `lista/public/index.html`, além dos textos.
+- Para saber de onde veio cada inscrito, divulgue com `?utm_source=`, por exemplo `https://<endereço>/?utm_source=instagram`.
 - Teste: `npm run dev:lista` e, em outro terminal, `npm run test:lista`.
 
 ## Créditos

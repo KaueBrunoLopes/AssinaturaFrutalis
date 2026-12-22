@@ -1,6 +1,6 @@
 // Teste do site da lista contra `npm run dev:lista` (porta 8790)
-import { FECHA, listaAberta } from '../lista/functions/_lib/leads.js';
-import { onRequest as porteiro } from '../lista/functions/inscritos/_middleware.js';
+import { FECHA, listaAberta } from '../lista/src/leads.js';
+import { onRequest as porteiro } from '../lista/src/porteiro.js';
 const B = process.env.BASE_LISTA || 'http://127.0.0.1:8790';
 const login = (s, u = 'frutalis') => ({ authorization: 'Basic ' + Buffer.from(`${u}:${s}`).toString('base64') });
 const EU = login('senha-de-teste-123');
@@ -16,6 +16,8 @@ ok(home.includes('id="lista"'), 'a raiz abre a página da lista');
 ok(!/assinatura|pacote|pitaya|framboesa/i.test(home), 'página não revela o produto');
 ok(home.includes(`FECHA = Date.parse('${FECHA}')`), 'página e servidor usam a mesma data de fechamento');
 ok(listaAberta(Date.parse('2027-01-31T23:59:59-04:00')) && !listaAberta(Date.parse('2027-02-01T00:00:00-04:00')), 'lista fecha depois de 31/01/2027 às 23h59');
+ok(!home.includes('ENDERECO') && home.includes(`og:image" content="${B}/img/lista_capa.jpg`), 'imagem de compartilhamento usa o endereço do site');
+ok((await abre('/')).headers.get('x-content-type-options') === 'nosniff' && (await abre('/qualquer')).status === 404, 'cabeçalhos de segurança e 404');
 for (const p of ['/admin', '/admin/', '/app.js', '/api/config', '/qualquer', '/?plataforma']) {
   const t = await page(p);
   ok(!/pacote|pitaya|framboesa|frutalis-mode/i.test(t), `${p} não mostra nada da plataforma`);

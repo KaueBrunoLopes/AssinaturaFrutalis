@@ -1,6 +1,6 @@
 // POST /api/lista: inscrição na lista de pré-lançamento
-import { json, body, handle, HttpError, digits, str } from '../_lib/util.js';
-import { saveLead, listaAberta } from '../_lib/leads.js';
+import { json, body, handle, HttpError, digits, str } from './util.js';
+import { saveLead, listaAberta } from './leads.js';
 
 export const onRequestPost = handle(async ({ request, env }) => {
   if (!listaAberta()) throw new HttpError(410, 'A lista já fechou.');
