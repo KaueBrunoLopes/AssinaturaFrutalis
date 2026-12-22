@@ -119,5 +119,93 @@ r = await j('/api/admin/restore', { method: 'POST', body: { confirm: 'RESTAURAR'
 st = await state();
 ok(r.s === 200 && !st.subs.some(x => x.id === 'temp01') && st.subs.length === dump.tables.subs.length, 'restauração volta ao estado do backup');
 
+
+// ---------------- caixa avulsa e cupons ----------------
+{
+  const dISO = d => d.toISOString().slice(0, 10);
+  const cfg0 = (await state()).cfg;
+  const brToday = new Date(Date.now() - 3 * 3600e3);
+  let d = new Date(brToday.getTime() + (cfg0.lead || 0) * 864e5);
+  while (!cfg0.days.includes(d.getUTCDay())) d = new Date(d.getTime() + 864e5);
+  const date = dISO(d);
+  let wrong = new Date(d.getTime() + 864e5); while (cfg0.days.includes(wrong.getUTCDay())) wrong = new Date(wrong.getTime() + 864e5);
+  const box = { name: 'Bia Caixa', phone: '(67) 99280-3333', email: '', cpf: '529.982.247-25', addr: 'Rua C, 30', bairro: 'Centro', plan: 'pitaya', date, pay: 'pix' };
+
+  r = await j('/api/caixa', { method: 'POST', body: { ...box, date: dISO(wrong) } });
+  ok(r.s === 400 && /data/.test(r.d.error), 'caixa: recusa data fora dos dias de entrega');
+  r = await j('/api/caixa', { method: 'POST', body: box });
+  ok(r.s === 200 && r.d.url.includes('asaas.com/i/pay_'), 'caixa: devolve link de pagamento único');
+  log = await mlog();
+  const pay = log.filter(x => x.url === '/v3/payments').at(-1).body;
+  ok(pay.billingType === 'PIX' && pay.value === cfg0.plans.pitaya.price && !log.filter(x => x.url === '/v3/subscriptions').some(x => x.body.externalReference === pay.externalReference), `caixa: cobrança única Pix no valor cheio (${pay.value}), sem assinatura`);
+  st = await state();
+  const bx = st.subs.find(x => x.token === r.d.token);
+  ok(bx && bx.kind === 'avulsa' && bx.status === 'pendente' && bx.date === date && bx.day === d.getUTCDay(), 'caixa: gravada como pendente na data escolhida');
+  r = await hook({ id: 'evt_box1', event: 'PAYMENT_RECEIVED', payment: { id: bx.asaas.payment, externalReference: bx.id, customer: bx.asaas.customer, status: 'RECEIVED', value: pay.value } });
+  st = await state();
+  const bx2 = st.subs.find(x => x.id === bx.id);
+  ok(bx2.status === 'ativa' && bx2.payStatus === 'pago' && bx2.start === date, 'caixa: pagamento ativa a entrega sem mudar a data');
+  r = await j('/api/conta?t=' + bx.token);
+  ok(r.s === 200 && r.d.sub.kind === 'avulsa' && r.d.sub.date === date, 'caixa: área do cliente mostra a caixa');
+  r = await j('/api/conta', { method: 'POST', body: { t: bx.token, action: 'skip', date } });
+  ok(r.s === 400, 'caixa: cliente não pula a entrega única');
+
+  // cupons
+  const cfg1 = (await state()).cfg;
+  cfg1.cupons = [
+    { code: 'bem vindo10', tipo: 'pct', valor: 10, aplica: 'primeira', alcance: 'todos' },
+    { code: 'FIXO20', tipo: 'valor', valor: 20, aplica: 'todas', alcance: 'assinatura', limite: 1 },
+    { code: 'VELHO', tipo: 'pct', valor: 5, validade: '2020-01-01' },
+    { code: 'CAIXA5', tipo: 'pct', valor: 5, alcance: 'avulsa' }
+  ];
+  r = await j('/api/admin/config', { method: 'PUT', body: { cfg: cfg1 } });
+  ok(r.s === 200 && r.d.cfg.cupons[0].code === 'BEMVINDO10', 'cupom: salva e normaliza o código');
+  r = await j('/api/admin/config', { method: 'PUT', body: { cfg: { ...cfg1, cupons: [{ code: 'X', tipo: 'pct', valor: 150 }] } } });
+  ok(r.s === 400, 'cupom: recusa porcentagem acima de 100');
+  ok(!('cupons' in (await j('/api/config')).d.cfg), 'cupom: lista não aparece na configuração pública');
+  r = await j('/api/cupom?c=bemvindo10&tipo=assinatura');
+  ok(r.s === 200 && r.d.cupom.valor === 10 && r.d.cupom.aplica === 'primeira', 'cupom: confere código válido');
+  r = await j('/api/cupom?c=NAOEXISTE');
+  ok(r.s === 400 && /não encontrado/.test(r.d.error), 'cupom: recusa código inexistente');
+  r = await j('/api/cupom?c=VELHO');
+  ok(r.s === 400 && /expirou/.test(r.d.error), 'cupom: recusa cupom vencido');
+  r = await j('/api/cupom?c=CAIXA5&tipo=assinatura');
+  ok(r.s === 400 && /caixa/.test(r.d.error), 'cupom: respeita onde vale');
+
+  const f2 = { ...form, name: 'Rui Cupom', plan: 'morango', freq: 'mensal', cpf: '529.982.247-25' };
+  r = await j('/api/assinar', { method: 'POST', body: { ...f2, cupom: 'BEMVINDO10' } });
+  log = await mlog();
+  let sr = log.filter(x => x.url === '/v3/subscriptions').at(-1).body;
+  const fullM = cfg1.plans.morango.price;
+  ok(r.s === 200 && sr.value === Math.round(fullM * 0.9 * 100) / 100, `cupom 1ª cobrança: assinatura começa com desconto (${sr.value})`);
+  st = await state();
+  const cs = st.subs.find(x => x.token === r.d.token);
+  r = await hook({ id: 'evt_cup1', event: 'PAYMENT_RECEIVED', payment: { id: 'pcup1', subscription: cs.asaas.subscription, status: 'RECEIVED', value: sr.value } });
+  log = await mlog();
+  const put = log.filter(x => x.method === 'PUT' && x.url === '/v3/subscriptions/' + cs.asaas.subscription).at(-1);
+  st = await state();
+  ok(put && put.body.value === fullM && st.subs.find(x => x.id === cs.id).value === fullM, 'cupom 1ª cobrança: depois do pagamento volta ao valor cheio no Asaas');
+
+  r = await j('/api/assinar', { method: 'POST', body: { ...f2, name: 'Ana Fixo', cupom: 'fixo20' } });
+  log = await mlog(); sr = log.filter(x => x.url === '/v3/subscriptions').at(-1).body;
+  ok(r.s === 200 && sr.value === Math.round((fullM - 20) * 100) / 100, `cupom valor fixo em todas as cobranças (${sr.value})`);
+  r = await j('/api/assinar', { method: 'POST', body: { ...f2, name: 'Leo Limite', cupom: 'FIXO20' } });
+  ok(r.s === 400 && /limite/.test(r.d.error), 'cupom: respeita o limite de usos');
+  r = await j('/api/caixa', { method: 'POST', body: { ...box, name: 'Caixa Cupom', cupom: 'FIXO20' } });
+  ok(r.s === 400 && /assinatura/.test(r.d.error), 'cupom só de assinatura é recusado na caixa');
+  r = await j('/api/caixa', { method: 'POST', body: { ...box, name: 'Caixa Cupom', cupom: 'caixa5' } });
+  log = await mlog();
+  ok(r.s === 200 && log.filter(x => x.url === '/v3/payments').at(-1).body.value === Math.round(cfg1.plans.pitaya.price * 0.95 * 100) / 100, 'cupom aplicado na caixa avulsa');
+
+  // caixa criada no painel e cancelada antes de pagar apaga a cobrança
+  r = await j('/api/admin/subs', { method: 'POST', body: { upserts: [{ id: 'caixa01', kind: 'avulsa', name: 'Caixa Balcão', phone: '67992805555', cpf: '52998224725', plan: 'morango', date, addr: 'Rua D, 4', bairro: 'Centro' }] } });
+  ok(r.d.subs[0]?.kind === 'avulsa' && r.d.subs[0].date === date && r.d.subs[0].value === cfg1.plans.morango.price, 'caixa: criada pelo painel com o preço da caixa');
+  r = await j('/api/admin/cobrar', { method: 'POST', body: { id: 'caixa01', pay: 'pix' } });
+  ok(r.s === 200 && r.d.url.includes('/i/pay_'), 'caixa do painel: gera cobrança única');
+  r = await j('/api/admin/subs', { method: 'POST', body: { upserts: [{ id: 'caixa01', status: 'cancelada' }] } });
+  log = await mlog();
+  ok(log.some(x => x.method === 'DELETE' && /^\/v3\/payments\/pay_/.test(x.url)), 'caixa cancelada antes do pagamento apaga a cobrança no Asaas');
+}
+
 console.log(fails ? `\n${fails} falha(s)` : '\nTudo certo');
 process.exit(fails ? 1 : 0);

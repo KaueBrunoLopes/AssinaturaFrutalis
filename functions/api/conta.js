@@ -3,7 +3,7 @@ import { json, body, handle, HttpError, todayBR, addDaysISO } from '../_lib/util
 import { getCfg, publicCfg, findSub, saveSub, listPayments, audit } from '../_lib/db.js';
 
 const view = s => ({
-  id: s.id, name: s.name, plan: s.plan, freq: s.freq, day: s.day, addr: s.addr, bairro: s.bairro, phone: s.phone,
+  id: s.id, kind: s.kind || 'assinatura', date: s.date || null, name: s.name, plan: s.plan, freq: s.freq, day: s.day, addr: s.addr, bairro: s.bairro, phone: s.phone,
   status: s.status, payStatus: s.payStatus, pay: s.pay, start: s.start, pauseFrom: s.pauseFrom, skips: s.skips || [],
   value: s.value, payUrl: s.payStatus === 'atrasado' || s.status === 'pendente' ? s.payUrl : null, pixAuto: s.pixAuto || null
 });
@@ -26,7 +26,7 @@ export const onRequestGet = handle(async ({ request, env }) => {
 export const onRequestPost = handle(async ({ request, env }) => {
   const b = await body(request, 5000);
   const s = await load(env, b.t);
-  if (b.action !== 'skip') throw new HttpError(400, 'Ação não permitida');
+  if (b.action !== 'skip' || s.kind === 'avulsa') throw new HttpError(400, 'Ação não permitida');
   const d = String(b.date || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < addDaysISO(todayBR(), 1)) throw new HttpError(400, 'Essa entrega já está sendo preparada e não pode mais ser pulada.');
   s.skips = s.skips || [];

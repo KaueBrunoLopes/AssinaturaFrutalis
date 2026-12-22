@@ -13,9 +13,17 @@ export async function putCfg(env, cfg) {
 }
 
 // Configuração que o site público pode ver
-export const publicCfg = c => ({ zap: c.zap, plans: c.plans, freq: c.freq, days: c.days, lead: c.lead, bairros: c.bairros });
+export const publicCfg = c => ({ zap: c.zap, plans: c.plans, freq: c.freq, days: c.days, lead: c.lead, bairros: c.bairros, avulsa: c.avulsa });
 
+export function boxValue(cfg, plan) {
+  const p = cfg.plans?.[plan];
+  if (!p) throw new HttpError(400, 'Pacote inválido');
+  return round2(+p.price * (1 + (+cfg.avulsa?.acrescimo || 0) / 100));
+}
+
+// Valor de um registro: mensal para assinatura, valor único para caixa avulsa
 export function monthlyValue(cfg, plan, freq) {
+  if (freq === 'avulsa') return boxValue(cfg, plan);
   const p = cfg.plans?.[plan], f = cfg.freq?.[freq];
   if (!p || !f) throw new HttpError(400, 'Pacote ou frequência inválidos');
   return round2(+p.price * (1 - (+f.disc || 0) / 100) * (+f.perMonth || 1));
