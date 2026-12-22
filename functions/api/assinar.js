@@ -3,6 +3,7 @@
 import { json, body, handle, HttpError, rid, token, digits, str, validCPF, todayBR, now } from '../_lib/util.js';
 import { getCfg, monthlyValue, saveSub, audit } from '../_lib/db.js';
 import { startBilling } from '../_lib/billing.js';
+import { findCoupon, discounted } from '../_lib/cupons.js';
 
 export const onRequestPost = handle(async ({ request, env }) => {
   const b = await body(request, 20_000);
@@ -26,14 +27,18 @@ export const onRequestPost = handle(async ({ request, env }) => {
   if (!cfg.days.includes(s.day)) miss.push('dia de entrega');
   if (miss.length) throw new HttpError(400, 'Confira: ' + miss.join(', '));
 
-  const value = monthlyValue(cfg, s.plan, s.freq);
+  const full = monthlyValue(cfg, s.plan, s.freq);
+  const cup = await findCoupon(env, cfg, b.cupom, 'assinatura');
+  const value = discounted(full, cup);
   s.value = value;
+  // "primeira": só a 1ª cobrança tem desconto; depois do pagamento o valor volta ao cheio (events.js)
+  if (cup) s.coupon = { ...cup, full, off: value };
   await saveSub(env, s);
 
   try {
     const url = await startBilling(env, request, cfg, s, value);
     await saveSub(env, s);
-    await audit(env, 'site', 'assinatura-criada', s.id, { plan: s.plan, freq: s.freq, pay: s.pay, value });
+    await audit(env, 'site', 'assinatura-criada', s.id, { plan: s.plan, freq: s.freq, pay: s.pay, value, cupom: cup?.code });
     return json({ ok: true, url, token: s.token });
   } catch (e) {
     s.status = 'erro'; s.error = String(e.message || e).slice(0, 300);

@@ -18,6 +18,8 @@ const server = http.createServer(async (req, res) => {
   }
   let m;
   if (req.method === 'GET' && (m = u.match(/^\/v3\/subscriptions\/(sub_\d+)\/payments/))) return send(200, { data: [{ id: 'pay_' + m[1], dueDate: '2026-12-20', invoiceUrl: 'https://www.asaas.com/i/' + m[1] }] });
+  if (req.method === 'POST' && u === '/v3/payments') { const id = 'pay_' + (++n); return send(200, { id, ...body, status: 'PENDING', invoiceUrl: 'https://www.asaas.com/i/' + id }); }
+  if (req.method === 'DELETE' && (m = u.match(/^\/v3\/payments\/(pay_\d+)$/))) return send(200, { deleted: true, id: m[1] });
   if (req.method === 'POST' && u === '/v3/checkouts') return send(200, { id: 'chk-' + (++n) });
   if (req.method === 'PUT' && (m = u.match(/^\/v3\/subscriptions\/(sub_\d+)$/))) return send(200, { id: m[1], ...body });
   if (req.method === 'DELETE' && (m = u.match(/^\/v3\/subscriptions\/(sub_\d+)$/))) return send(200, { deleted: true, id: m[1] });

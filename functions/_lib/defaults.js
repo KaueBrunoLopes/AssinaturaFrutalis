@@ -7,7 +7,8 @@ export const TPL = [
   { id: 'rota', nome: 'Saiu para entrega', txt: '{nome}, seu {plano} acabou de sair para entrega e chega em breve. Bom apetite!' },
   { id: 'entregue', nome: 'Entregue', txt: 'Entregue! {nome}, seu {plano} chegou. Conta pra gente o que achou da seleção desta semana?' },
   { id: 'cobranca', nome: 'Pagamento pendente', txt: 'Olá, {nome}, tudo bem? O pagamento da sua assinatura {plano} ({valor}) ainda está pendente.\nPara não pausar suas entregas, regularize por aqui: {link}' },
-  { id: 'pausa', nome: 'Assinatura pausada', txt: 'Oi, {nome}! Sentimos sua falta. Sua assinatura {plano} está pausada.\nQuer voltar a receber? A próxima data disponível é {data}.' }
+  { id: 'pausa', nome: 'Assinatura pausada', txt: 'Oi, {nome}! Sentimos sua falta. Sua assinatura {plano} está pausada.\nQuer voltar a receber? A próxima data disponível é {data}.' },
+  { id: 'posteste', nome: 'Depois da caixa de teste', txt: 'Oi, {nome}! O que achou da sua caixa de teste {plano}?\nSe quiser receber sempre, a assinatura sai mais em conta e você escolhe o dia. É só assinar por aqui: https://frutalis.com.br/#planos' }
 ];
 export const DEFAULT_CFG = {
   zap: '6792809542',
@@ -18,5 +19,9 @@ export const DEFAULT_CFG = {
     framboesa: { ...FRAMBOESA, items: [...FRAMBOESA.items] }
   },
   freq: { semanal: { label: 'Semanal', perMonth: 4, disc: 10 }, quinzenal: { label: 'Quinzenal', perMonth: 2, disc: 5 }, mensal: { label: 'Mensal', perMonth: 1, disc: 0 } },
-  days: [2, 4, 6], lead: 2, bairros: BAIRROS, tpl: TPL
+  days: [2, 4, 6], lead: 2, bairros: BAIRROS, tpl: TPL,
+  // Caixa avulsa (caixa de teste): compra única, sem assinatura. Preço = preço por entrega do pacote + acréscimo (%).
+  avulsa: { ativo: true, acrescimo: 0 },
+  // Cupons de desconto: { code, tipo: 'pct' | 'valor', valor, aplica: 'primeira' | 'todas', alcance: 'todos' | 'assinatura' | 'avulsa', validade, limite, ativo }
+  cupons: []
 };

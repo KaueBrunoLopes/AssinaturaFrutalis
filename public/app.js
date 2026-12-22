@@ -65,6 +65,9 @@ function seed() {
     pauseFrom: i === 9 ? iso(addD(t, -10)) : null, payStatus: i === 4 || i === 11 ? 'atrasado' : 'em dia',
     pay: ['pix', 'cartao', 'pix'][i % 3], obs: i === 2 ? 'Sem kiwi, por favor' : '', skips: []
   }));
+  { let d = addD(t, 2); while (![2, 4, 6].includes(d.getDay())) d = addD(d, 1);
+    subs.push({ id: uid(), kind: 'avulsa', name: 'Carla Menezes', phone: '67992223344', email: '', addr: 'Rua Paranaíba, 512', bairro: BAIRROS[0], plan: 'pitaya', freq: 'avulsa',
+      date: iso(d), start: iso(d), day: d.getDay(), status: 'ativa', pauseFrom: null, payStatus: 'pago', pay: 'pix', value: 89.9, obs: 'Caixa de teste', skips: [], created: iso(t) }); }
   return {
     v: 1, subs, ost: {}, sent: {},
     cfg: {
@@ -75,16 +78,20 @@ function seed() {
         framboesa: { ...FRAMBOESA, items: [...FRAMBOESA.items] }
       },
       freq: { semanal: { label: 'Semanal', perMonth: 4, disc: 10 }, quinzenal: { label: 'Quinzenal', perMonth: 2, disc: 5 }, mensal: { label: 'Mensal', perMonth: 1, disc: 0 } },
-      days: [2, 4, 6], lead: 2, bairros: BAIRROS, tpl: TPL
+      days: [2, 4, 6], lead: 2, bairros: BAIRROS, tpl: TPL,
+      avulsa: { ativo: true, acrescimo: 0 },
+      cupons: [{ code: 'TESTE10', tipo: 'pct', valor: 10, aplica: 'primeira', alcance: 'todos', validade: '', limite: 0, ativo: true, nota: 'Cupom de exemplo do protótipo' }]
     }
   };
 }
 const LIVE = document.querySelector('meta[name="frutalis-mode"]')?.content === 'live';
 let db;
-if (LIVE) { const c = seed().cfg; delete c.payLink; db = { v: 1, subs: [], ost: {}, sent: {}, cfg: c }; }
+if (LIVE) { const c = seed().cfg; delete c.payLink; c.cupons = []; db = { v: 1, subs: [], ost: {}, sent: {}, cfg: c }; }
 else { try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { } }
 if (!db || !db.subs || !db.cfg) db = seed();
 if (!db.cfg.zap) db.cfg.zap = '6792809542';
+if (!db.cfg.avulsa) db.cfg.avulsa = { ativo: true, acrescimo: 0 };
+if (!db.cfg.cupons) db.cfg.cupons = [];
 (db.subs || []).forEach(x => { if (x.pay === 'boleto') x.pay = 'pix'; });
 if (!db.cfg.plans.framboesa) db.cfg.plans.framboesa = { ...FRAMBOESA, items: [...FRAMBOESA.items] };
 const save = () => { if (LIVE) return sync.later(); try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { } };
@@ -141,13 +148,34 @@ const P = () => db.cfg.plans, F = () => db.cfg.freq, PK = () => Object.keys(P())
 const short = k => P()[k].name.replace('Pacote ', '');
 const split = l => PK().map(k => `${l.filter(x => (x.s || x).plan === k).length} ${esc(short(k))}`).join(' · ');
 const legend = () => `<div class="legend">${PK().map(k => `<span><i class="b${CL[k]}"></i>${esc(short(k))}</span>`).join('')}</div>`;
-const perDelivery = (plan, freq) => P()[plan].price * (1 - F()[freq].disc / 100);
-const monthly = (plan, freq) => perDelivery(plan, freq) * F()[freq].perMonth;
+const AV = () => db.cfg.avulsa || { ativo: true, acrescimo: 0 };
+const boxPrice = plan => Math.round(P()[plan].price * (1 + (+AV().acrescimo || 0) / 100) * 100) / 100;
+const FQ = f => f === 'avulsa' ? { label: 'Caixa avulsa', perMonth: 1, disc: 0 } : F()[f] || { label: f, perMonth: 1, disc: 0 };
+const perDelivery = (plan, freq) => freq === 'avulsa' ? boxPrice(plan) : P()[plan].price * (1 - F()[freq].disc / 100);
+const monthly = (plan, freq) => perDelivery(plan, freq) * FQ(freq).perMonth;
+const isBox = s => s && s.kind === 'avulsa';
+const subVal = s => isBox(s) ? (s.value || boxPrice(s.plan)) : (s.value || monthly(s.plan, s.freq));
+const cupOff = (v, c) => !c ? v : Math.round(Math.max(5, Math.min(v, c.tipo === 'valor' ? v - c.valor : v * (1 - c.valor / 100))) * 100) / 100;
+const cupLabel = c => c.tipo === 'valor' ? `${brl(c.valor)} de desconto` : `${c.valor}% de desconto`;
+const cupCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 30);
+const cupUses = code => db.subs.filter(s => s.coupon?.code === code && !['erro', 'abandonada'].includes(s.status)).length;
+// Protótipo: confere o cupom com as mesmas regras do servidor (functions/_lib/cupons.js)
+function cupLocal(raw, kind) {
+  const code = cupCode(raw), c = (db.cfg.cupons || []).find(x => cupCode(x.code) === code);
+  if (!code) throw new Error('Digite o código do cupom.');
+  if (!c || c.ativo === false) throw new Error('Cupom não encontrado.');
+  if (c.validade && iso(today()) > c.validade) throw new Error('Este cupom expirou.');
+  if (c.alcance && c.alcance !== 'todos' && c.alcance !== kind) throw new Error(kind === 'avulsa' ? 'Este cupom vale só para assinaturas.' : 'Este cupom vale só para a caixa avulsa.');
+  if (+c.limite > 0 && cupUses(code) >= +c.limite) throw new Error('Este cupom já atingiu o limite de usos.');
+  return { code, tipo: c.tipo === 'valor' ? 'valor' : 'pct', valor: +c.valor || 0, aplica: c.aplica === 'todas' ? 'todas' : 'primeira' };
+}
+const maxDisc = () => Math.max(0, ...Object.values(F()).map(f => +f.disc || 0));
 const stepOf = f => ({ semanal: 7, quinzenal: 14, mensal: 28 }[f] || 7);
 
 // entregas de uma assinatura numa data
 function firstDate(s) { let d = parse(s.start); while (d.getDay() !== +s.day) d = addD(d, 1); return d; }
 function occurs(s, d) {
+  if (isBox(s)) return s.status === 'ativa' && iso(d) === s.date;
   if (s.status === 'cancelada' && s.pauseFrom && iso(d) >= s.pauseFrom) return false;
   if (!['ativa', 'pausada', 'cancelada'].includes(s.status) || !s.start) return false;
   if (s.status === 'pausada' && s.pauseFrom && iso(d) >= s.pauseFrom) return false;
@@ -182,8 +210,8 @@ function firstAvailable(day) {
 function fill(txt, s, date) {
   const nd = date || nextDeliveries(s, 1)[0] || firstAvailable(s.day);
   return txt.replace(/\{(\w+)\}/g, (m, k) => ({
-    nome: s.name.split(' ')[0], plano: P()[s.plan].name, frequencia: F()[s.freq].label.toLowerCase(),
-    data: fmtL(nd), endereco: `${s.addr} (${s.bairro})`, valor: brl(s.value || monthly(s.plan, s.freq)) + '/mês', link: s.payUrl || db.cfg.payLink || '', conta: s.token ? `${location.origin}/?conta=${s.token}` : ''
+    nome: s.name.split(' ')[0], plano: P()[s.plan].name, frequencia: FQ(s.freq).label.toLowerCase(),
+    data: fmtL(nd), endereco: `${s.addr} (${s.bairro})`, valor: brl(subVal(s)) + (isBox(s) ? '' : '/mês'), link: s.payUrl || db.cfg.payLink || '', conta: s.token ? `${location.origin}/?conta=${s.token}` : ''
   }[k] ?? m));
 }
 function waLink(phone, msg) {
@@ -226,6 +254,7 @@ function renderSite() {
       <hr><ul class="ticks">${p.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
       <a class="btn" href="#assinar" data-plan="${k}">Assinar ${esc(short(k))}</a></div></article>`;
   }).join('');
+  $$('#tryBox, .ctas .try').forEach(x => x.hidden = AV().ativo === false);
   reveal();
   $('#zone').innerHTML = db.cfg.bairros.map(b => `<span>${esc(b)}</span>`).join('');
   $('#daysSite').innerHTML = db.cfg.days.map(d => `<span>${DOW[d]}</span>`).join('');
@@ -261,10 +290,30 @@ addEventListener('scroll', () => {
 $('#plansSite').addEventListener('click', e => { const a = e.target.closest('[data-plan]'); if (a) { co.plan = a.dataset.plan; co.freq = siteFreq; } });
 
 /* ---------------- assinatura (checkout) ---------------- */
-const co = { plan: 'morango', freq: 'semanal' };
+const co = { plan: 'morango', freq: 'semanal', mode: 'sub', date: '', cupom: null, cupIn: '' };
+// Datas disponíveis para a caixa avulsa: a partir do prazo de preparo, nos dias de entrega, até 45 dias
+function boxDates(n = 10) {
+  const out = []; let d = addD(today(), db.cfg.lead), end = addD(today(), 45);
+  while (out.length < n && d <= end) { if (db.cfg.days.includes(d.getDay())) out.push(d); d = addD(d, 1); }
+  return out;
+}
 function renderCo() {
   $('#coOk').hidden = true; $('#coForm').hidden = false;
-  $('#coPlan').innerHTML = PK().map(k => `<label class="p${CL[k]}"><input type="radio" name="plan" value="${k}" ${co.plan === k ? 'checked' : ''}><span><strong>${esc(P()[k].name)}</strong><small>${esc(P()[k].tier)} · a partir de ${brl(perDelivery(k, 'semanal'))}/entrega</small></span></label>`).join('');
+  if (route() === 'caixa' && AV().ativo === false) { location.hash = 'assinar'; return; }
+  const mode = route() === 'caixa' ? 'avulsa' : 'sub';
+  if (mode !== co.mode) { co.mode = mode; co.cupom = null; }
+  const box = co.mode === 'avulsa';
+  $('#v-assinar').classList.toggle('box-mode', box);
+  $('#coIntro').hidden = !box; $('#coIntro').textContent = 'Caixa de teste · compra única, sem assinatura';
+  $('#coTitle').textContent = box ? 'Monte sua caixa de teste' : 'Monte sua assinatura';
+  $('#coStep2').textContent = box ? 'Data da entrega' : 'Frequência e dia';
+  $('#coStep4').textContent = box ? 'Pagamento único' : 'Pagamento recorrente';
+  $('#pixT').textContent = box ? 'Pix' : 'Pix Automático'; $('#pixS').textContent = box ? 'QR Code, pagamento na hora' : 'Débito autorizado uma vez';
+  $('#cardS').textContent = box ? 'Cobrança única' : 'Cobrança automática';
+  const ds = boxDates();
+  if (!ds.some(d => iso(d) === co.date)) co.date = ds[0] ? iso(ds[0]) : '';
+  $('#coDates').innerHTML = ds.map(d => `<label><input type="radio" name="bdate" value="${iso(d)}" ${iso(d) === co.date ? 'checked' : ''}><small>${esc(DOW[d.getDay()].slice(0, 3))}</small><strong>${d.getDate()}</strong><small>${esc(d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''))}</small></label>`).join('') || '<p class="mute">Sem datas disponíveis no momento.</p>';
+  $('#coPlan').innerHTML = PK().map(k => `<label class="p${CL[k]}"><input type="radio" name="plan" value="${k}" ${co.plan === k ? 'checked' : ''}><span><strong>${esc(P()[k].name)}</strong><small>${esc(P()[k].tier)} · ${box ? `${brl(boxPrice(k))} a caixa` : `a partir de ${brl(perDelivery(k, 'semanal'))}/entrega`}</small></span></label>`).join('');
   $('#coFreq').innerHTML = Object.entries(F()).map(([k, f]) => `<label><input type="radio" name="freq" value="${k}" ${co.freq === k ? 'checked' : ''}><span><strong>${esc(f.label)}</strong><small>${f.perMonth}x por mês${f.disc ? ` · ${f.disc}% off` : ''}</small></span></label>`).join('');
   const cur = $('#coDay').value;
   $('#coDay').innerHTML = db.cfg.days.map(d => `<option value="${d}">${DOW[d]}</option>`).join('');
@@ -274,59 +323,113 @@ function renderCo() {
   if (cb) $('#coBairro').value = cb;
   sumCo();
 }
+function cupBlock() {
+  return co.cupom
+    ? `<div class="cup on"><span><b>${esc(co.cupom.code)}</b> · ${esc(cupLabel(co.cupom))}${co.mode === 'sub' ? (co.cupom.aplica === 'todas' ? ' em todas as cobranças' : ' na 1ª cobrança') : ''}</span><button type="button" class="link" id="coCupX">Remover</button></div>`
+    : `<div class="cup"><input id="coCup" placeholder="Cupom de desconto" value="${esc(co.cupIn)}" autocomplete="off" aria-label="Cupom de desconto"><button type="button" class="btn sm ghost" id="coCupBtn">Aplicar</button></div>`;
+}
 function sumCo() {
-  const p = P()[co.plan], f = F()[co.freq], first = firstAvailable($('#coDay').value || db.cfg.days[0]);
-  $('#coSum').innerHTML = `<div style="position:relative;min-height:120px">${FOTO(co.plan).replace('class="art"', 'class="art" style="width:110px;height:110px;object-fit:contain;right:-4px;top:-6px;position:absolute;filter:drop-shadow(0 10px 12px #0002)"')}
-    <span class="tag t-${CL[co.plan]}">${esc(p.tier)}</span><h3 style="margin-top:10px;max-width:60%">${esc(p.name)}</h3></div>
+  const p = P()[co.plan], box = co.mode === 'avulsa';
+  const head = `<div style="position:relative;min-height:120px">${FOTO(co.plan).replace('class="art"', 'class="art" style="width:110px;height:110px;object-fit:contain;right:-4px;top:-6px;position:absolute;filter:drop-shadow(0 10px 12px #0002)"')}
+    <span class="tag t-${CL[co.plan]}">${esc(p.tier)}</span><h3 style="margin-top:10px;max-width:60%">${esc(p.name)}</h3></div>`;
+  if (box) {
+    const full = boxPrice(co.plan), tot = cupOff(full, co.cupom), sub = perDelivery(co.plan, 'semanal');
+    $('#coSum').innerHTML = `${head}
+    <div class="row"><span>Tipo</span><b>Caixa avulsa</b></div>
+    <div class="row"><span>Entrega</span><b>${co.date ? esc(fmtL(parse(co.date))) : 'Escolha a data'}</b></div>
+    <div class="row"><span>Valor da caixa</span><b>${brl(full)}</b></div>
+    ${co.cupom ? `<div class="row disc"><span>Cupom ${esc(co.cupom.code)}</span><b>- ${brl(full - tot)}</b></div>` : ''}
+    ${cupBlock()}
+    <p style="margin:18px 0 4px" class="mute">Total, pagamento único</p><div class="tot">${brl(tot)}</div>
+    <button class="btn red" style="width:100%;margin-top:20px" type="submit">Pagar e agendar a caixa</button>
+    ${sub < tot ? `<div class="save-note">Gostou? Na assinatura semanal cada caixa sai por <b>${brl(sub)}</b>. <a href="#assinar" data-sub-plan="${co.plan}">Ver assinatura</a></div>` : ''}
+    <p class="note" style="margin-top:12px">Sem assinatura e sem cobrança recorrente.</p>`;
+    return;
+  }
+  const f = F()[co.freq], first = firstAvailable($('#coDay').value || db.cfg.days[0]);
+  const full = monthly(co.plan, co.freq), tot = cupOff(full, co.cupom);
+  const once = co.cupom && co.cupom.aplica !== 'todas';
+  $('#coSum').innerHTML = `${head}
     <div class="row"><span>Frequência</span><b>${esc(f.label)}</b></div>
     <div class="row"><span>Valor por entrega</span><b>${brl(perDelivery(co.plan, co.freq))}</b></div>
     <div class="row"><span>Entregas por mês</span><b>${f.perMonth}</b></div>
     <div class="row"><span>Primeira entrega</span><b>${esc(fmt(first))}</b></div>
-    <p style="margin:18px 0 4px" class="mute">Total mensal</p><div class="tot">${brl(monthly(co.plan, co.freq))}</div>
+    ${co.cupom ? `<div class="row disc"><span>Cupom ${esc(co.cupom.code)}</span><b>- ${brl(full - tot)}${once ? ' na 1ª' : '/mês'}</b></div>` : ''}
+    ${cupBlock()}
+    <p style="margin:18px 0 4px" class="mute">${once ? 'Primeira cobrança' : 'Total mensal'}</p><div class="tot">${co.cupom ? `<s class="was">${brl(full)}</s>` : ''}${brl(tot)}</div>
+    ${once ? `<p class="mute" style="margin:6px 0 0">Depois, ${brl(full)}/mês.</p>` : ''}
     <button class="btn red" style="width:100%;margin-top:20px" type="submit">Confirmar assinatura</button>
     <p class="note" style="margin-top:12px">Sem fidelidade. Pause, pule ou cancele quando quiser.</p>`;
 }
+async function applyCup() {
+  const raw = $('#coCup')?.value || ''; co.cupIn = raw;
+  const kind = co.mode === 'avulsa' ? 'avulsa' : 'assinatura', btn = $('#coCupBtn');
+  if (!cupCode(raw)) { toast('Digite o código do cupom'); return; }
+  try {
+    if (btn) { btn.disabled = true; btn.textContent = '...'; }
+    co.cupom = LIVE ? (await api(`/api/cupom?c=${encodeURIComponent(cupCode(raw))}&tipo=${kind}`)).cupom : cupLocal(raw, kind);
+    co.cupIn = ''; toast('Cupom aplicado');
+  } catch (e) { toast(e.message); }
+  sumCo();
+}
+$('#coSum').addEventListener('click', e => {
+  if (e.target.closest('#coCupBtn')) { e.preventDefault(); applyCup(); }
+  if (e.target.closest('#coCupX')) { e.preventDefault(); co.cupom = null; sumCo(); }
+  const a = e.target.closest('[data-sub-plan]'); if (a) co.plan = a.dataset.subPlan;
+});
+$('#coSum').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'coCup') { e.preventDefault(); applyCup(); } });
+$('#coSum').addEventListener('input', e => { if (e.target.id === 'coCup') co.cupIn = e.target.value; });
 $('#coForm').addEventListener('change', e => {
   if (e.target.name === 'plan') co.plan = e.target.value;
   if (e.target.name === 'freq') co.freq = e.target.value;
-  sumCo();
+  if (e.target.name === 'bdate') co.date = e.target.value;
+  // Só redesenha o resumo quando muda algo que aparece nele. Redesenhar ao sair de um campo de texto
+  // trocava o botão de confirmar no meio do clique, e o clique se perdia.
+  if (['plan', 'freq', 'bdate'].includes(e.target.name) || e.target.id === 'coDay') sumCo();
 });
 $('#coForm').addEventListener('submit', e => {
   e.preventDefault();
   const need = [['#coName', 'nome'], ['#coPhone', 'WhatsApp'], ['#coAddr', 'endereço']].filter(([s]) => !$(s).value.trim());
   if (digits($('#coPhone').value).length < 10 && !need.find(n => n[1] === 'WhatsApp')) need.push(['#coPhone', 'WhatsApp com DDD']);
   if (need.length) { toast('Preencha: ' + need.map(n => n[1]).join(', ')); $(need[0][0]).focus(); return; }
-  const btn = $('#coSum button');
+  const btn = $('#coSum button[type=submit]'), box = co.mode === 'avulsa', btnTxt = btn.textContent;
+  if (box && !co.date) { toast('Escolha a data da entrega'); return; }
   if (LIVE) {
     const cpf = digits($('#coCpf').value);
     if (cpf.length !== 11 && cpf.length !== 14) { toast('Informe um CPF válido'); $('#coCpf').focus(); return; }
     btn.disabled = true; btn.textContent = 'Abrindo pagamento seguro...';
-    api('/api/assinar', { method: 'POST', body: {
+    api(box ? '/api/caixa' : '/api/assinar', { method: 'POST', body: {
       name: $('#coName').value.trim(), phone: $('#coPhone').value, email: $('#coEmail').value.trim(), cpf, addr: $('#coAddr').value.trim(),
-      bairro: $('#coBairro').value, obs: $('#coObs').value.trim(), plan: co.plan, freq: co.freq, day: +$('#coDay').value,
+      bairro: $('#coBairro').value, obs: $('#coObs').value.trim(), plan: co.plan,
+      ...(box ? { date: co.date } : { freq: co.freq, day: +$('#coDay').value }), cupom: co.cupom?.code || '',
       pay: document.querySelector('input[name=pay]:checked').value, site: $('#coSite')?.value || ''
     } }).then(j => {
       try { localStorage.setItem('frutalis.conta', j.token); } catch (e) { }
       location.href = j.url;
-    }).catch(err => { toast(err.message); modal(`<button class="btn sm ghost x" data-close>Fechar</button><h3>Não foi possível concluir</h3><p>${esc(err.message)}</p><p class="note">Se preferir, fale com a gente no WhatsApp.</p><a class="btn zap" target="_blank" rel="noopener" href="${esc(waLink(db.cfg.zap, 'Olá, Frutalis! Tive um problema para assinar pelo site.'))}">Falar no WhatsApp</a>`); btn.disabled = false; btn.textContent = 'Confirmar assinatura'; });
+    }).catch(err => { toast(err.message); modal(`<button class="btn sm ghost x" data-close>Fechar</button><h3>Não foi possível concluir</h3><p>${esc(err.message)}</p><p class="note">Se preferir, fale com a gente no WhatsApp.</p><a class="btn zap" target="_blank" rel="noopener" href="${esc(waLink(db.cfg.zap, 'Olá, Frutalis! Tive um problema para assinar pelo site.'))}">Falar no WhatsApp</a>`); btn.disabled = false; btn.textContent = btnTxt; });
     return;
   }
   btn.disabled = true; btn.textContent = 'Processando pagamento...';
   setTimeout(() => {
+    btn.disabled = false; btn.textContent = btnTxt;
     const s = {
       id: uid(), name: $('#coName').value.trim(), phone: digits($('#coPhone').value), email: $('#coEmail').value.trim(),
       addr: $('#coAddr').value.trim(), bairro: $('#coBairro').value, plan: co.plan, freq: co.freq, day: +$('#coDay').value,
       start: iso(addD(today(), db.cfg.lead)), status: 'ativa', pauseFrom: null, payStatus: 'em dia',
       pay: document.querySelector('input[name=pay]:checked').value, obs: $('#coObs').value.trim(), skips: [], created: iso(today())
     };
-    db.subs.unshift(s); save();
-    const first = nextDeliveries(s, 1)[0];
-    const msg = `Olá, Frutalis! Acabei de assinar o ${P()[s.plan].name} (${F()[s.freq].label.toLowerCase()}). Primeira entrega: ${fmtL(first)}. Nome: ${s.name}.`;
+    if (box) Object.assign(s, { kind: 'avulsa', freq: 'avulsa', date: co.date, start: co.date, day: parse(co.date).getDay(), payStatus: 'pago' });
+    const full = box ? boxPrice(s.plan) : monthly(s.plan, s.freq);
+    s.value = cupOff(full, co.cupom);
+    if (co.cupom) s.coupon = { ...co.cupom, ...(box ? { aplica: 'todas' } : {}), full, off: s.value };
+    db.subs.unshift(s); save(); co.cupom = null;
+    const first = box ? parse(s.date) : nextDeliveries(s, 1)[0];
+    const msg = box ? `Olá, Frutalis! Acabei de pedir uma caixa de teste ${P()[s.plan].name} para ${fmtL(first)}. Nome: ${s.name}.` : `Olá, Frutalis! Acabei de assinar o ${P()[s.plan].name} (${FQ(s.freq).label.toLowerCase()}). Primeira entrega: ${fmtL(first)}. Nome: ${s.name}.`;
     $('#coForm').hidden = true; $('#coForm').reset();
     $('#coOk').hidden = false;
     $('#coOk').innerHTML = `<div class="big"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" stroke="#0d3518" stroke-width="3" fill="none"/></svg></div>
-      <h2>Assinatura confirmada!</h2><p class="lead" style="margin:0 auto 24px">${esc(s.name.split(' ')[0])}, sua primeira entrega do ${esc(P()[s.plan].name)} chega ${esc(fmtL(first))}.</p>
-      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn zap" target="_blank" rel="noopener" href="${esc(waLink(db.cfg.zap, msg))}">Avisar a Frutalis no WhatsApp</a><a class="btn ghost" href="#minha-assinatura">Ver minha assinatura</a></div>`;
+      <h2>${box ? 'Caixa confirmada!' : 'Assinatura confirmada!'}</h2><p class="lead" style="margin:0 auto 24px">${esc(s.name.split(' ')[0])}, ${box ? `sua caixa ${esc(P()[s.plan].name)} chega ${esc(fmtL(first))}.` : `sua primeira entrega do ${esc(P()[s.plan].name)} chega ${esc(fmtL(first))}.`}</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn zap" target="_blank" rel="noopener" href="${esc(waLink(db.cfg.zap, msg))}">Avisar a Frutalis no WhatsApp</a><a class="btn ghost" href="${box ? '#assinar' : '#minha-assinatura'}">${box ? 'Conhecer a assinatura' : 'Ver minha assinatura'}</a></div>`;
     $('#acPhone').value = s.phone;
     scrollTo(0, 0);
   }, 900);
@@ -343,6 +446,19 @@ async function loadConta() {
   conta.loading = false;
   if (route() === 'minha-assinatura') renderConta();
 }
+// Área do cliente para a caixa avulsa: uma entrega só, sem pular/pausar
+function boxConta(s, pays) {
+  const plan = P()[s.plan] || { name: s.plan }, first = s.name.split(' ')[0], d = s.date ? parse(s.date) : null;
+  const st = { pendente: ['Aguardando pagamento', 'pendente'], ativa: [d && iso(d) < iso(today()) ? 'Entregue' : 'Entrega agendada', 'ativa'], cancelada: ['Cancelada', 'cancelada'], erro: ['Com problema no pagamento', 'cancelada'], abandonada: ['Pagamento não concluído', 'cancelada'] }[s.status] || [s.status, 'pendente'];
+  const PST = { PENDING: 'Aguardando', RECEIVED: 'Pago', CONFIRMED: 'Pago', OVERDUE: 'Vencido', REFUNDED: 'Estornado', RECEIVED_IN_CASH: 'Pago' };
+  return `<div class="box"><div class="head" style="margin:0"><div><span class="tag s-avulsa">Caixa de teste</span><h3 style="margin-top:8px">${esc(plan.name)}</h3><p class="mute" style="margin:0">${d ? esc(fmtL(d)) : ''} · ${brl(s.value || boxPrice(s.plan))} · ${s.pay === 'cartao' ? 'Cartão de crédito' : 'Pix'}</p></div><span class="tag s-${cls(st[1])}">${esc(st[0])}</span></div>
+    ${s.status === 'pendente' && s.payUrl ? `<p style="margin:16px 0 0"><a class="btn red" href="${esc(s.payUrl)}" target="_blank" rel="noopener">Concluir pagamento</a></p><p class="note" style="margin-top:12px">Assim que o pagamento for confirmado, sua caixa fica agendada para ${d ? esc(fmtL(d)) : 'a data escolhida'}.</p>` : ''}
+    ${s.status === 'ativa' ? `<p style="margin:14px 0 0">Entrega em <b>${esc(s.addr)}</b>${s.bairro ? `, ${esc(s.bairro)}` : ''}.</p>` : ''}</div>
+    ${pays?.length ? `<div class="box"><h3>Pagamento</h3>${pays.map(p => `<div class="row" style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)"><span>${esc(p.dueDate ? fmt(parse(p.dueDate)) : '')} · ${brl(p.value)}</span><b>${esc(PST[p.status] || p.status)}</b></div>`).join('')}</div>` : ''}
+    <div class="box trybox" style="margin-top:0"><div class="tb-txt" style="grid-column:1/3"><span class="kicker">Gostou?</span><h3>Receba toda semana pagando menos</h3><p>Na assinatura semanal o ${esc(plan.name)} sai por ${brl(perDelivery(s.plan, 'semanal'))} a entrega, sem fidelidade.</p></div><a class="btn red" href="#assinar" data-sub-plan="${esc(s.plan)}">Ver assinatura</a></div>
+    <div class="box"><h3>Precisa mudar algo?</h3><p class="mute">Fale com a gente pelo WhatsApp e ajustamos na hora.</p><a class="btn ghost" target="_blank" rel="noopener" href="${esc(waLink(db.cfg.zap, `Olá, Frutalis! Sou ${first} e quero falar sobre minha caixa de teste.`))}">Falar no WhatsApp</a></div>`;
+}
+document.addEventListener('click', e => { const a = e.target.closest('#acOut [data-sub-plan]'); if (a) co.plan = a.dataset.subPlan; });
 function renderContaLive() {
   const out = $('#acOut'), f = $('#acForm'), lead = document.querySelector('#v-conta .lead');
   f.style.display = 'none';
@@ -355,8 +471,9 @@ function renderContaLive() {
   if (!conta.data) { out.innerHTML = conta.err ? `<p class="box">${esc(conta.err)}</p>` : '<p class="box mute">Carregando sua assinatura...</p>'; loadConta(); return; }
   const s = conta.data.sub, pays = conta.data.payments || [];
   if (conta.data.cfg) db.cfg = { ...db.cfg, ...conta.data.cfg };
-  const plan = P()[s.plan] || { name: s.plan }, fr = F()[s.freq] || { label: s.freq };
+  const plan = P()[s.plan] || { name: s.plan }, fr = FQ(s.freq) || { label: s.freq };
   lead.textContent = `Olá, ${s.name.split(' ')[0]}! Aqui você acompanha entregas e pagamentos.`;
+  if (isBox(s)) { out.innerHTML = boxConta(s, pays); out.onclick = null; return; }
   const nx = nextDeliveries(s, 4), first = s.name.split(' ')[0];
   const stTxt = { pendente: 'Aguardando o primeiro pagamento', ativa: 'Ativa', pausada: 'Pausada', cancelada: 'Cancelada', erro: 'Com problema no pagamento', abandonada: 'Pagamento não concluído' }[s.status] || s.status;
   const PST = { PENDING: 'Aguardando', RECEIVED: 'Pago', CONFIRMED: 'Pago', OVERDUE: 'Vencido', REFUNDED: 'Estornado', RECEIVED_IN_CASH: 'Pago' };
@@ -383,8 +500,9 @@ function renderConta() {
   if (!ph) { out.innerHTML = ''; return; }
   const s = db.subs.find(x => digits(x.phone).endsWith(ph.slice(-8)));
   if (!s) { out.innerHTML = '<p class="box">Não encontramos uma assinatura com esse número.</p>'; return; }
+  if (isBox(s)) { out.innerHTML = boxConta(s, []); out.onclick = null; return; }
   const nx = nextDeliveries(s, 4);
-  out.innerHTML = `<div class="box"><div class="head" style="margin:0"><div><h3>${esc(P()[s.plan].name)}</h3><p class="mute" style="margin:0">${esc(F()[s.freq].label)} · ${DOW[s.day]} · ${brl(monthly(s.plan, s.freq))}/mês</p></div>${tag(s.status)}</div></div>
+  out.innerHTML = `<div class="box"><div class="head" style="margin:0"><div><h3>${esc(P()[s.plan].name)}</h3><p class="mute" style="margin:0">${esc(FQ(s.freq).label)} · ${DOW[s.day]} · ${brl(monthly(s.plan, s.freq))}/mês</p></div>${tag(s.status)}</div></div>
     <div class="box"><h3>Próximas entregas</h3>${nx.length ? nx.map(d => { const k = iso(d), sk = s.skips.includes(k); return `<div class="day-list"><div class="o"><div><b>${esc(fmtL(d))}</b><br><small>${esc(s.addr)}</small></div><button class="btn sm ${sk ? '' : 'ghost'}" data-skip="${k}">${sk ? 'Desfazer' : 'Pular'}</button></div></div>`; }).join('') : '<p class="mute">Nenhuma entrega agendada.</p>'}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">${s.status === 'ativa' ? '<button class="btn ghost" data-act="pausar">Pausar assinatura</button>' : '<button class="btn" data-act="retomar">Retomar assinatura</button>'}
     ${PK().filter(k => k !== s.plan).map(k => `<button class="btn ghost" data-act="trocar" data-to="${k}">Trocar para ${esc(short(k))}</button>`).join('')}</div>`;
@@ -421,7 +539,7 @@ function renderAdmin(r) {
   }
   ({ painel: vPainel, pedidos: vPedidos, calendario: vCal, assinantes: vSubs, mensagens: vMsg, config: vCfg })[r]();
 }
-const active = () => db.subs.filter(s => s.status === 'ativa');
+const active = () => db.subs.filter(s => s.status === 'ativa' && !isBox(s));
 const nextDay = () => { let d = today(); for (let i = 0; i < 14; i++, d = addD(d, 1)) if (ordersBetween(d, d).some(o => o.st !== 'pulado')) return d; return today(); };
 
 function vPainel() {
@@ -435,8 +553,8 @@ function vPainel() {
   <div class="kpis">
     <div class="kpi"><span>Assinantes ativos</span><strong>${a.length}</strong><small>${split(a)}</small></div>
     <div class="kpi"><span>Receita recorrente mensal</span><strong>${brl(mrr)}</strong><small>Ticket médio ${brl(a.length ? mrr / a.length : 0)}</small></div>
-    <div class="kpi"><span>Entregas nos próximos 7 dias</span><strong>${wk.length}</strong><small>${split(wk)}</small></div>
-    <div class="kpi ${late.length ? 'warn' : ''}"><span>Pagamentos pendentes</span><strong>${late.length}</strong><small>${brl(late.reduce((x, s) => x + monthly(s.plan, s.freq), 0))} em aberto</small></div>
+    <div class="kpi"><span>Entregas nos próximos 7 dias</span><strong>${wk.length}</strong><small>${split(wk)}${wk.some(o => isBox(o.s)) ? ` · ${wk.filter(o => isBox(o.s)).length} avulsa${wk.filter(o => isBox(o.s)).length > 1 ? 's' : ''}` : ''}</small></div>
+    <div class="kpi ${late.length ? 'warn' : ''}"><span>Pagamentos pendentes</span><strong>${late.length}</strong><small>${brl(late.reduce((x, s) => x + subVal(s), 0))} em aberto</small></div>
   </div>
   <div class="cols">
     <div class="box"><h3>Previsão de entregas, próximas 2 semanas</h3><div class="bars">${days.map(x => `<div class="r"><span>${esc(fmt(x.d))}</span><div class="t">${x.c.map((n, j) => n ? `<i class="b${CL[PK()[j]]}" style="width:${n / max * 100}%"></i>` : '').join('')}</div><b>${x.n || ''}</b></div>`).join('')}</div>
@@ -446,7 +564,7 @@ function vPainel() {
         <div class="kpis" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))">${PK().map(k => `<div class="kpi"><span>${esc(short(k))}</span><strong style="color:var(--c${CL[k]})">${prod.filter(o => o.s.plan === k).length}</strong></div>`).join('')}</div>
         ${prod.filter(o => o.s.obs).map(o => `<p class="note" style="margin:10px 0 0"><b>${esc(o.s.name)}:</b> ${esc(o.s.obs)}</p>`).join('')}
         <a class="btn sm" style="margin-top:16px" href="#pedidos">Ver pedidos do dia</a></div>
-      <div class="box"><h3>Cobranças pendentes</h3>${late.length ? late.map(s => `<div class="day-list"><div class="o"><div><b>${esc(s.name)}</b><br><small>${esc(P()[s.plan].name)} · ${brl(monthly(s.plan, s.freq))}</small></div><button class="icon-btn z" data-zap="${s.id}" data-only="cobranca" aria-label="WhatsApp">${ICON.zap}</button><button class="btn sm ghost" data-paid="${s.id}">Pago</button></div></div>`).join('') : '<p class="mute">Nenhuma pendência.</p>'}</div>
+      <div class="box"><h3>Cobranças pendentes</h3>${late.length ? late.map(s => `<div class="day-list"><div class="o"><div><b>${esc(s.name)}</b><br><small>${esc(P()[s.plan].name)} · ${brl(subVal(s))}</small></div><button class="icon-btn z" data-zap="${s.id}" data-only="cobranca" aria-label="WhatsApp">${ICON.zap}</button><button class="btn sm ghost" data-paid="${s.id}">Pago</button></div></div>`).join('') : '<p class="mute">Nenhuma pendência.</p>'}</div>
     </div>
   </div>`;
 }
@@ -467,7 +585,7 @@ function vPedidos() {
     <input type="date" id="pd" value="${esc(ui.pd)}" aria-label="Escolher data" style="flex:0 1 170px">
     <select id="ps" aria-label="Status"><option value="">Todos os status</option>${[...sts, 'pulado'].map(s => `<option ${ui.ps === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
     <input id="pq" placeholder="Buscar cliente ou bairro" value="${esc(ui.pq)}"></div>
-  ${list.length ? `<table class="stack"><thead><tr><th>Data</th><th>Cliente</th><th>Bairro</th><th>Pacote</th><th>Status</th><th></th></tr></thead><tbody>${list.map(o => `<tr><td>${esc(fmt(o.date))}</td><td><b>${esc(o.s.name)}</b><br><small>${esc(o.s.addr)}</small>${o.s.obs ? `<br><small style="color:var(--cherry)">${esc(o.s.obs)}</small>` : ''}</td><td>${esc(o.s.bairro)}</td><td>${ptag(o.s.plan)}</td>
+  ${list.length ? `<table class="stack"><thead><tr><th>Data</th><th>Cliente</th><th>Bairro</th><th>Pacote</th><th>Status</th><th></th></tr></thead><tbody>${list.map(o => `<tr><td>${esc(fmt(o.date))}</td><td><b>${esc(o.s.name)}</b><br><small>${esc(o.s.addr)}</small>${o.s.obs ? `<br><small style="color:var(--cherry)">${esc(o.s.obs)}</small>` : ''}</td><td>${esc(o.s.bairro)}</td><td>${ptag(o.s.plan)}${isBox(o.s) ? ' <span class="tag s-avulsa">avulsa</span>' : ''}</td>
     <td>${o.st === 'pulado' ? tag('pulado') : `<select data-ost="${esc(o.id)}" aria-label="Status do pedido">${sts.map(s => `<option ${o.st === s ? 'selected' : ''}>${s}</option>`).join('')}</select>`}</td>
     <td><button class="icon-btn z" data-zap="${o.s.id}" data-date="${o.k}" aria-label="WhatsApp">${ICON.zap}</button></td></tr>`).join('')}</tbody></table>` : '<div class="box"><p class="mute" style="margin:0">Nenhum pedido neste período.</p></div>'}`;
   $('#pf').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { ui.pf = b.dataset.v; vPedidos(); } };
@@ -511,17 +629,19 @@ function vCal() {
 
 function vSubs() {
   let l = db.subs.slice();
-  if (ui.as) l = l.filter(s => s.status === ui.as || (ui.as === 'atrasado' && s.payStatus === 'atrasado'));
+  if (ui.as === 'avulsa') l = l.filter(isBox);
+  else if (ui.as) l = l.filter(s => s.status === ui.as || (ui.as === 'atrasado' && s.payStatus === 'atrasado'));
   if (ui.aq) { const q = ui.aq.toLowerCase(); l = l.filter(s => (s.name + s.phone + s.bairro).toLowerCase().includes(q)); }
-  $('#main').innerHTML = `<div class="head"><div><h2>Assinantes</h2><p class="mute" style="margin:0">${db.subs.length} cadastros · ${active().length} ativos</p></div><button class="btn" id="newSub">Nova assinatura</button></div>
-  <div class="tools"><div class="seg" id="as">${[['', 'Todos'], ['ativa', 'Ativos'], ['pausada', 'Pausados'], ['pendente', 'Pendentes'], ['cancelada', 'Cancelados'], ['atrasado', 'Pagamento atrasado']].map(([k, n]) => `<button data-v="${k}" class="${ui.as === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+  $('#main').innerHTML = `<div class="head"><div><h2>Assinantes</h2><p class="mute" style="margin:0">${db.subs.length} cadastros · ${active().length} ativos</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="newBox">Nova caixa avulsa</button><button class="btn" id="newSub">Nova assinatura</button></div></div>
+  <div class="tools"><div class="seg" id="as">${[['', 'Todos'], ['ativa', 'Ativos'], ['pausada', 'Pausados'], ['pendente', 'Pendentes'], ['cancelada', 'Cancelados'], ['atrasado', 'Pagamento atrasado'], ['avulsa', 'Caixas avulsas']].map(([k, n]) => `<button data-v="${k}" class="${ui.as === k ? 'on' : ''}">${n}</button>`).join('')}</div>
   <input id="aq" placeholder="Buscar nome, telefone ou bairro" value="${esc(ui.aq)}"></div>
   <table class="stack"><thead><tr><th>Cliente</th><th>Pacote</th><th>Entrega</th><th>Status</th><th>Pagamento</th><th></th></tr></thead><tbody>
-  ${l.map(s => { const nx = nextDeliveries(s, 1)[0]; return `<tr><td><b>${esc(s.name)}</b><br><small>${esc(s.phone)} · ${esc(s.bairro)}</small></td><td>${ptag(s.plan)}<br><small>${brl(monthly(s.plan, s.freq))}/mês</small></td><td>${esc(F()[s.freq].label)}, ${DOW[s.day].toLowerCase()}<br><small>${nx ? 'Próxima ' + esc(fmt(nx)) : 'Sem próxima'}</small></td><td>${tag(s.status)}</td><td>${tag(s.payStatus)}<br><small>${esc({ pix: 'Pix', cartao: 'Cartão', boleto: 'Pix Automático' }[s.pay])}</small></td>
+  ${l.map(s => { const nx = nextDeliveries(s, 1)[0]; return `<tr><td><b>${esc(s.name)}</b><br><small>${esc(s.phone)} · ${esc(s.bairro)}</small></td><td>${ptag(s.plan)}<br><small>${brl(subVal(s))}${isBox(s) ? ' uma vez' : '/mês'}</small></td><td>${isBox(s) ? `<span class="tag s-avulsa">Caixa avulsa</span><br><small>${s.date ? esc(fmt(parse(s.date))) : 'Sem data'}</small>` : `${esc(FQ(s.freq).label)}, ${DOW[s.day].toLowerCase()}<br><small>${nx ? 'Próxima ' + esc(fmt(nx)) : 'Sem próxima'}</small>`}</td><td>${tag(s.status)}</td><td>${tag(s.payStatus)}<br><small>${esc({ pix: 'Pix', cartao: 'Cartão', boleto: 'Pix Automático' }[s.pay])}</small></td>
   <td style="white-space:nowrap"><button class="icon-btn" data-edit="${s.id}" aria-label="Editar">${ICON.edit}</button> <button class="icon-btn z" data-zap="${s.id}" aria-label="WhatsApp">${ICON.zap}</button></td></tr>`; }).join('')}</tbody></table>`;
   $('#as').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { ui.as = b.dataset.v; vSubs(); } };
   $('#aq').oninput = e => { ui.aq = e.target.value; clearTimeout(ui.qt); ui.qt = setTimeout(() => { vSubs(); const q = $('#aq'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 250); };
   $('#newSub').onclick = () => editSub();
+  $('#newBox').onclick = () => editSub(null, 'avulsa');
 }
 function asaasBox(s) {
   const a = s.asaas || {}, link = s.token ? `${location.origin}/?conta=${s.token}` : '';
@@ -533,10 +653,11 @@ function asaasBox(s) {
     : `<p class="mute" style="margin:0">Sem cobrança no Asaas.${s.error ? ' Último erro: ' + esc(s.error) : ''}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" data-cobrar="pix">Gerar cobrança Pix Automático</button><button class="btn sm ghost" data-cobrar="cartao">Gerar cobrança no cartão</button></div>`}
     ${link ? `<p class="note" style="margin:12px 0 0">Link pessoal do cliente: <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link.slice(0, 48))}...</a></p>` : ''}</div>`;
 }
-function editSub(id) {
-  const s = db.subs.find(x => x.id === id) || { id: '', name: '', phone: '', email: '', addr: '', bairro: db.cfg.bairros[0], plan: 'morango', freq: 'semanal', day: db.cfg.days[0], start: iso(addD(today(), db.cfg.lead)), status: 'ativa', payStatus: 'em dia', pay: 'pix', obs: '', skips: [] };
+function editSub(id, kind) {
+  const nd = nextDay();
+  const s = db.subs.find(x => x.id === id) || (kind === 'avulsa' ? { id: '', kind: 'avulsa', name: '', phone: '', email: '', addr: '', bairro: db.cfg.bairros[0], plan: 'morango', freq: 'avulsa', date: iso(nd), day: nd.getDay(), start: iso(nd), status: 'ativa', payStatus: 'aguardando', pay: 'pix', obs: '', skips: [] } : null) || { id: '', name: '', phone: '', email: '', addr: '', bairro: db.cfg.bairros[0], plan: 'morango', freq: 'semanal', day: db.cfg.days[0], start: iso(addD(today(), db.cfg.lead)), status: 'ativa', payStatus: 'em dia', pay: 'pix', obs: '', skips: [] };
   const opt = (arr, v) => arr.map(([k, l]) => `<option value="${esc(k)}" ${String(v) === String(k) ? 'selected' : ''}>${esc(l)}</option>`).join('');
-  modal(`<button class="btn sm ghost x" data-close>Fechar</button><h3>${id ? 'Editar assinatura' : 'Nova assinatura'}</h3>
+  modal(`<button class="btn sm ghost x" data-close>Fechar</button><h3>${isBox(s) ? (id ? 'Editar caixa avulsa' : 'Nova caixa avulsa') : (id ? 'Editar assinatura' : 'Nova assinatura')}</h3>
   <form id="sf" class="grid2" style="margin-top:14px">
     <div><label for="sName">Nome</label><input id="sName" value="${esc(s.name)}" required></div>
     <div><label for="sPhone">WhatsApp</label><input id="sPhone" value="${esc(s.phone)}" inputmode="tel"></div>
@@ -545,11 +666,11 @@ function editSub(id) {
     <div style="grid-column:1/-1"><label for="sAddr">Endereço</label><input id="sAddr" value="${esc(s.addr)}"></div>
     <div><label for="sBairro">Bairro</label><select id="sBairro">${opt([...db.cfg.bairros, 'Outro'].map(b => [b, b]), s.bairro)}</select></div>
     <div><label for="sPlan">Pacote</label><select id="sPlan">${opt(Object.entries(P()).map(([k, p]) => [k, p.name]), s.plan)}</select></div>
-    <div><label for="sFreq">Frequência</label><select id="sFreq">${opt(Object.entries(F()).map(([k, f]) => [k, f.label]), s.freq)}</select></div>
+    ${isBox(s) ? `<div><label for="sDate">Data da entrega</label><input id="sDate" type="date" value="${esc(s.date || '')}"></div>` : `<div><label for="sFreq">Frequência</label><select id="sFreq">${opt(Object.entries(F()).map(([k, f]) => [k, f.label]), s.freq)}</select></div>
     <div><label for="sDay">Dia da entrega</label><select id="sDay">${opt(DOW.map((d, i) => [i, d]), s.day)}</select></div>
-    <div><label for="sStart">Início</label><input id="sStart" type="date" value="${esc(s.start)}"></div>
+    <div><label for="sStart">Início</label><input id="sStart" type="date" value="${esc(s.start)}"></div>`}
     <div><label for="sStatus">Status</label><select id="sStatus">${opt([...new Set(['ativa', 'pausada', 'pendente', 'cancelada', s.status])].map(x => [x, x]), s.status)}</select></div>
-    <div><label for="sPayS">Pagamento</label><select id="sPayS">${opt([...new Set(['em dia', 'atrasado', 'aguardando', s.payStatus])].map(x => [x, x]), s.payStatus)}</select></div>
+    <div><label for="sPayS">Pagamento</label><select id="sPayS">${opt([...new Set([...(isBox(s) ? ['aguardando', 'pago'] : ['em dia', 'atrasado', 'aguardando']), s.payStatus])].map(x => [x, x]), s.payStatus)}</select></div>
     <div><label for="sPay">Forma</label><select id="sPay">${opt([['pix', 'Pix Automático'], ['cartao', 'Cartão'], ['manual', 'Manual (fora do Asaas)']], s.pay)}</select></div>
     <div style="grid-column:1/-1"><label for="sObs">Observações</label><textarea id="sObs">${esc(s.obs)}</textarea></div>
     ${LIVE && id ? asaasBox(s) : ''}
@@ -558,11 +679,14 @@ function editSub(id) {
   $('#sf').onsubmit = e => {
     e.preventDefault();
     if (!$('#sName').value.trim()) { toast('Informe o nome'); return; }
+    if (isBox(s) && !$('#sDate').value) { toast('Informe a data da entrega'); return; }
     const prev = s.status;
-    Object.assign(s, { name: $('#sName').value.trim(), phone: digits($('#sPhone').value), cpf: digits($('#sCpf').value), email: $('#sEmail').value.trim(), addr: $('#sAddr').value.trim(), bairro: $('#sBairro').value, plan: $('#sPlan').value, freq: $('#sFreq').value, day: +$('#sDay').value, start: $('#sStart').value || iso(today()), status: $('#sStatus').value, payStatus: $('#sPayS').value, pay: $('#sPay').value, obs: $('#sObs').value.trim() });
+    Object.assign(s, { name: $('#sName').value.trim(), phone: digits($('#sPhone').value), cpf: digits($('#sCpf').value), email: $('#sEmail').value.trim(), addr: $('#sAddr').value.trim(), bairro: $('#sBairro').value, plan: $('#sPlan').value, status: $('#sStatus').value, payStatus: $('#sPayS').value, pay: $('#sPay').value, obs: $('#sObs').value.trim() });
+    if (isBox(s)) { const d = $('#sDate').value; Object.assign(s, { freq: 'avulsa', date: d, start: d, day: parse(d).getDay(), value: boxPrice(s.plan) }); }
+    else Object.assign(s, { freq: $('#sFreq').value, day: +$('#sDay').value, start: $('#sStart').value || iso(today()) });
     if (s.status !== prev) s.pauseFrom = s.status === 'ativa' ? null : iso(today());
     if (!s.id) { s.id = uid(); s.skips = []; db.subs.unshift(s); }
-    save(); closeModal(); toast('Assinatura salva'); renderRoute();
+    save(); closeModal(); toast(isBox(s) ? 'Caixa avulsa salva' : 'Assinatura salva'); renderRoute();
   };
   $('#sf').addEventListener('click', async e => {
     const b = e.target.closest('[data-cobrar]'); if (!b) return;
@@ -572,7 +696,7 @@ function editSub(id) {
     try {
       const j = await api('/api/admin/cobrar', { method: 'POST', body: { id: s.id, pay: b.dataset.cobrar } });
       const i = db.subs.findIndex(x => x.id === s.id); db.subs[i] = j.sub; sync.take();
-      const msg = `Olá, ${j.sub.name.split(' ')[0]}! Segue o link para ativar sua assinatura ${P()[j.sub.plan].name} Frutalis (${brl(j.sub.value)}/mês): ${j.url}`;
+      const msg = isBox(j.sub) ? `Olá, ${j.sub.name.split(' ')[0]}! Segue o link para pagar sua caixa ${P()[j.sub.plan].name} Frutalis (${brl(j.sub.value)}), com entrega em ${fmt(parse(j.sub.date))}: ${j.url}` : `Olá, ${j.sub.name.split(' ')[0]}! Segue o link para ativar sua assinatura ${P()[j.sub.plan].name} Frutalis (${brl(j.sub.value)}/mês): ${j.url}`;
       modal(`<button class="btn sm ghost x" data-close>Fechar</button><h3>Cobrança criada no Asaas</h3><p class="note">Envie o link para ${esc(j.sub.name)}. Quando o pagamento for confirmado, a assinatura fica ativa sozinha.</p><div class="bubble">${esc(msg)}</div><div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><a class="btn zap" target="_blank" rel="noopener" href="${esc(waLink(j.sub.phone, msg))}">Enviar no WhatsApp</a><button class="btn ghost" data-copy="${esc(j.url)}">Copiar link</button></div>`);
     } catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Tentar de novo'; }
   });
@@ -613,6 +737,38 @@ function vMsg() {
   $('#addTpl').onclick = () => { db.cfg.tpl.push({ id: uid(), nome: 'Novo modelo', txt: 'Olá, {nome}! ' }); save(); vMsg(); };
 }
 
+function editCup(i) {
+  const c = db.cfg; c.cupons = c.cupons || [];
+  const u = c.cupons[i] || { code: '', tipo: 'pct', valor: 10, aplica: 'primeira', alcance: 'todos', validade: '', limite: 0, ativo: true, nota: '' };
+  const opt = (arr, v) => arr.map(([k, l]) => `<option value="${k}" ${String(v) === k ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  const used = i >= 0 ? cupUses(cupCode(u.code)) : 0;
+  modal(`<button class="btn sm ghost x" data-close>Fechar</button><h3>${i >= 0 ? 'Editar cupom' : 'Novo cupom'}</h3>
+  <form id="cupF" class="grid2" style="margin-top:14px">
+    <div><label for="uCode">Código</label><input id="uCode" value="${esc(u.code)}" placeholder="EX: BEMVINDO10" style="text-transform:uppercase" ${used ? 'readonly title="Já usado em pedidos"' : ''} required></div>
+    <div><label for="uNota">Anotação interna</label><input id="uNota" value="${esc(u.nota || '')}" placeholder="Ex.: lista de pré-lançamento"></div>
+    <div><label for="uTipo">Tipo de desconto</label><select id="uTipo">${opt([['pct', 'Porcentagem (%)'], ['valor', 'Valor fixo (R$)']], u.tipo)}</select></div>
+    <div><label for="uVal">Desconto</label><input id="uVal" type="number" min="0.01" step="0.01" value="${+u.valor}"></div>
+    <div><label for="uAplica">Na assinatura, vale em</label><select id="uAplica">${opt([['primeira', 'Só na 1ª cobrança'], ['todas', 'Todas as cobranças']], u.aplica)}</select></div>
+    <div><label for="uAlc">Vale para</label><select id="uAlc">${opt([['todos', 'Assinatura e caixa avulsa'], ['assinatura', 'Só assinatura'], ['avulsa', 'Só caixa avulsa']], u.alcance || 'todos')}</select></div>
+    <div><label for="uVal2">Validade (último dia)</label><input id="uVal2" type="date" value="${esc(u.validade || '')}"></div>
+    <div><label for="uLim">Limite de usos (0 = sem limite)</label><input id="uLim" type="number" min="0" step="1" value="${+u.limite || 0}"></div>
+    <div><label for="uOn">Status</label><select id="uOn">${opt([['1', 'Ativo'], ['0', 'Pausado']], u.ativo === false ? '0' : '1')}</select></div>
+    <div><label>Usos até agora</label><p style="margin:10px 0 0"><b>${used}</b></p></div>
+    <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Salvar cupom</button>${i >= 0 ? '<button type="button" class="btn ghost" id="uDel" style="color:var(--cherry)">Excluir</button>' : ''}</div>
+  </form>`);
+  $('#cupF').onsubmit = e => {
+    e.preventDefault();
+    const code = cupCode($('#uCode').value), tipo = $('#uTipo').value, valor = Math.round((+$('#uVal').value || 0) * 100) / 100;
+    if (!code) { toast('Informe o código'); return; }
+    if (c.cupons.some((x, j) => j !== i && cupCode(x.code) === code)) { toast('Já existe um cupom com esse código'); return; }
+    if (!(valor > 0) || (tipo === 'pct' && valor > 100)) { toast('Desconto inválido'); return; }
+    const n = { code, tipo, valor, aplica: $('#uAplica').value, alcance: $('#uAlc').value, validade: $('#uVal2').value, limite: Math.max(0, Math.floor(+$('#uLim').value || 0)), ativo: $('#uOn').value === '1', nota: $('#uNota').value.trim() };
+    if (i >= 0) c.cupons[i] = n; else c.cupons.push(n);
+    save(); closeModal(); toast('Cupom salvo'); vCfg();
+  };
+  const del = $('#uDel');
+  if (del) del.onclick = () => { if (!del.dataset.c) { del.dataset.c = 1; del.textContent = used ? `Já usado ${used}x. Toque de novo para excluir` : 'Toque de novo para excluir'; return; } c.cupons.splice(i, 1); save(); closeModal(); toast('Cupom excluído'); vCfg(); };
+}
 function vCfg() {
   const c = db.cfg;
   $('#main').innerHTML = `<div class="head"><div><h2>Configurações</h2><p class="mute" style="margin:0">Tudo aqui reflete no site e no fluxo de assinatura na hora.</p></div></div>
@@ -623,6 +779,17 @@ function vCfg() {
     <label for="${k}D" style="margin-top:12px">Descrição</label><input id="${k}D" data-p="${k}" data-k="desc" value="${esc(p.desc)}">
     <label for="${k}I" style="margin-top:12px">Itens do pacote (um por linha)</label><textarea id="${k}I" data-p="${k}" data-k="items">${esc(p.items.join('\n'))}</textarea></div>`; }).join('')}</div>
   <div class="box" style="margin-top:20px"><h3>Frequências e descontos</h3><div class="grid2">${Object.entries(c.freq).map(([k, f]) => `<div><label for="fq${k}">${esc(f.label)}: desconto (%)</label><input id="fq${k}" type="number" min="0" max="90" data-fq="${k}" value="${f.disc}"></div>`).join('')}</div></div>
+  <div class="box"><h3>Caixa avulsa (caixa de teste)</h3><p class="mute">Compra única, sem assinatura. Entra na mesma rota das entregas, na data que o cliente escolher.</p>
+    <div class="grid2"><div><label for="avOn">Mostrar no site</label><select id="avOn"><option value="1" ${AV().ativo !== false ? 'selected' : ''}>Sim, oferecer a caixa avulsa</option><option value="0" ${AV().ativo === false ? 'selected' : ''}>Não, esconder</option></select></div>
+    <div><label for="avAc">Acréscimo sobre o preço por entrega (%)</label><input id="avAc" type="number" min="-50" max="100" step="1" value="${+AV().acrescimo || 0}"></div></div>
+    <p class="note" style="margin-top:10px" id="avPrev">${PK().map(k => `${esc(short(k))}: ${brl(boxPrice(k))}`).join(' · ')}</p></div>
+  <div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Cupons de desconto</h3><button class="btn sm" id="cupNew">Novo cupom</button></div>
+    ${(c.cupons || []).length ? `<table class="stack" style="margin-top:14px"><thead><tr><th>Código</th><th>Desconto</th><th>Vale para</th><th>Validade</th><th>Usos</th><th>Status</th><th></th></tr></thead><tbody>${c.cupons.map((u, i) => `<tr>
+      <td><b>${esc(u.code)}</b>${u.nota ? `<br><small>${esc(u.nota)}</small>` : ''}</td><td>${u.tipo === 'valor' ? brl(+u.valor) : `${+u.valor}%`}<br><small>${u.aplica === 'todas' ? 'todas as cobranças' : '1ª cobrança'}</small></td>
+      <td>${esc({ todos: 'Assinatura e caixa', assinatura: 'Só assinatura', avulsa: 'Só caixa avulsa' }[u.alcance || 'todos'])}</td><td>${u.validade ? esc(fmt(parse(u.validade))) : 'Sem validade'}</td>
+      <td>${cupUses(cupCode(u.code))}${+u.limite ? ` de ${+u.limite}` : ''}</td><td>${u.ativo === false ? '<span class="tag s-pausada">pausado</span>' : (u.validade && iso(today()) > u.validade) ? '<span class="tag s-cancelada">vencido</span>' : (+u.limite && cupUses(cupCode(u.code)) >= +u.limite) ? '<span class="tag s-cancelada">esgotado</span>' : '<span class="tag s-ativa">ativo</span>'}</td>
+      <td><button class="btn sm ghost" data-cup="${i}">Editar</button></td></tr>`).join('')}</tbody></table>` : '<p class="mute" style="margin:12px 0 0">Nenhum cupom criado. O cliente digita o código no resumo do pedido, na assinatura ou na caixa avulsa.</p>'}
+    <p class="note" style="margin-top:12px">"1ª cobrança": o desconto vale só no primeiro pagamento, depois a assinatura volta ao valor cheio sozinha. Na caixa avulsa o desconto vale no pagamento único. Menor cobrança possível: R$ 5,00.</p></div>
   <div class="box"><h3>Entrega</h3><label>Dias de entrega</label><div class="seg" id="cd">${DOW.map((d, i) => `<button data-v="${i}" class="${c.days.includes(i) ? 'on' : ''}">${d.slice(0, 3)}</button>`).join('')}</div>
     <div class="grid2" style="margin-top:14px"><div><label for="cLead">Antecedência mínima da 1ª entrega (dias)</label><input id="cLead" type="number" min="0" value="${c.lead}"></div>
     <div><label for="cZap">WhatsApp da Frutalis (botão do site)</label><input id="cZap" inputmode="tel" value="${esc(c.zap)}" placeholder="67 99999-0000"></div></div>
@@ -647,9 +814,13 @@ function vCfg() {
     if (el.id === 'cB') c.bairros = el.value.split('\n').map(x => x.trim()).filter(Boolean);
     if (el.id === 'cLink') c.payLink = el.value.trim();
     if (el.id === 'cEnv') c.asaasEnv = el.value;
+    if (el.id === 'avAc' || el.id === 'avOn') { c.avulsa = { ativo: $('#avOn').value === '1', acrescimo: Math.max(-50, Math.min(100, +$('#avAc').value || 0)) }; $('#avPrev').textContent = PK().map(k => `${short(k)}: ${brl(boxPrice(k))}`).join(' · '); }
     save();
   };
+  m.onchange = e => { if (e.target.id === 'avOn') m.oninput(e); };
   m.onclick = e => {
+    if (e.target.id === 'cupNew') editCup(-1);
+    const cb = e.target.closest('[data-cup]'); if (cb) editCup(+cb.dataset.cup);
     const d = e.target.closest('#cd [data-v]');
     if (d) { const v = +d.dataset.v; c.days = c.days.includes(v) ? c.days.filter(x => x !== v) : [...c.days, v].sort(); if (!c.days.length) c.days = [v]; save(); d.classList.toggle('on', c.days.includes(v)); }
     if (e.target.id === 'reproc') { e.target.disabled = true; api('/api/admin/reprocessar', { method: 'POST', body: {} }).then(j => { toast(`${j.reprocessed} avisos processados`); return sync.load(); }).then(() => vCfg()).catch(x => toast(x.message)); }
@@ -698,7 +869,7 @@ fab.addEventListener('focus', () => fab.href = waLink(db.cfg.zap, fabMsg()));
 const route = () => location.hash.slice(1) || 'inicio';
 function renderRoute() {
   const r = route(), adm = ADM.some(a => a[0] === r);
-  const v = adm ? 'v-admin' : r === 'assinar' ? 'v-assinar' : r === 'minha-assinatura' ? 'v-conta' : 'v-site';
+  const v = adm ? 'v-admin' : (r === 'assinar' || r === 'caixa') ? 'v-assinar' : r === 'minha-assinatura' ? 'v-conta' : 'v-site';
   $$('.view').forEach(x => x.classList.toggle('on', x.id === v));
   fab.hidden = adm; fab.href = waLink(db.cfg.zap, fabMsg());
   if (v === 'v-site') { renderSite(); reveal(); }

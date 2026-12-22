@@ -1,6 +1,7 @@
 // Processamento dos eventos do Asaas
 import { now, todayBR, addDaysISO } from './util.js';
 import { getCfg, findSub, getSub, saveSub, audit } from './db.js';
+import { asaas } from './asaas.js';
 
 const PAID = ['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH'];
 
@@ -12,12 +13,29 @@ async function subFor(env, { externalReference, subscription, customer, checkout
 }
 
 async function activate(env, s) {
+  if (s.kind === 'avulsa') {
+    if (s.status === 'pendente' || s.status === 'erro') { s.status = 'ativa'; s.activatedAt = now(); await audit(env, 'asaas', 'caixa-avulsa-paga', s.id); }
+    return;
+  }
   if (s.status === 'pendente' || s.status === 'erro') {
     const cfg = await getCfg(env);
     s.status = 'ativa';
     s.start = addDaysISO(todayBR(), +cfg.lead || 2);
     s.activatedAt = now();
     await audit(env, 'asaas', 'assinatura-ativada', s.id);
+  }
+}
+
+// Cupom de 1ª cobrança: depois que ela é paga, as próximas voltam ao valor cheio.
+async function endFirstDiscount(env, s) {
+  const c = s.coupon;
+  if (s.kind === 'avulsa' || !c || c.aplica !== 'primeira' || c.ended || !s.asaas?.subscription) return;
+  try {
+    await asaas(env, 'PUT', `/subscriptions/${s.asaas.subscription}`, { value: c.full, updatePendingPayments: true });
+    s.value = c.full; c.ended = todayBR();
+    await audit(env, 'sistema', 'cupom-primeira-encerrado', s.id, { code: c.code, value: c.full });
+  } catch (e) {
+    await audit(env, 'sistema', 'cupom-primeira-erro', s.id, { code: c.code, error: String(e.message || e).slice(0, 300) });
   }
 }
 
@@ -37,16 +55,20 @@ export async function handleEvent(env, ev) {
     if (!s) return;
     if (p.subscription && !s.asaas?.subscription) s.asaas = { ...s.asaas, subscription: p.subscription };
     if (PAID.includes(p.status) || type === 'PAYMENT_CONFIRMED' || type === 'PAYMENT_RECEIVED') {
-      s.payStatus = 'em dia'; s.lastPaid = todayBR();
+      s.payStatus = s.kind === 'avulsa' ? 'pago' : 'em dia'; s.lastPaid = todayBR();
       await activate(env, s);
+      await endFirstDiscount(env, s);
     } else if (type === 'PAYMENT_OVERDUE' || p.status === 'OVERDUE') {
       s.payStatus = 'atrasado'; s.payUrl = p.invoiceUrl || s.payUrl;
     } else if (type === 'PAYMENT_CREATED' || p.status === 'PENDING') {
       s.payUrl = p.invoiceUrl || s.payUrl;
-      if (s.status === 'ativa' && s.payStatus !== 'atrasado') s.payStatus = 'em dia';
+      if (s.status === 'ativa' && s.payStatus !== 'atrasado' && s.kind !== 'avulsa') s.payStatus = 'em dia';
     } else if (['PAYMENT_REFUNDED', 'PAYMENT_CHARGEBACK_REQUESTED', 'PAYMENT_CREDIT_CARD_CAPTURE_REFUSED', 'PAYMENT_REPROVED_BY_RISK_ANALYSIS'].includes(type)) {
       s.payStatus = 'atrasado';
+      if (s.kind === 'avulsa' && type === 'PAYMENT_REFUNDED') { s.status = 'cancelada'; s.payStatus = 'estornado'; }
       await audit(env, 'asaas', type.toLowerCase(), s.id, { payment: p.id });
+    } else if (type === 'PAYMENT_DELETED' && s.kind === 'avulsa' && s.status === 'pendente') {
+      s.status = 'abandonada';
     }
     await saveSub(env, s);
     return;

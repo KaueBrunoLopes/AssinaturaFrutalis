@@ -51,3 +51,26 @@ export async function startBilling(env, request, cfg, s, value) {
   s.payUrl = `https://asaas.com/checkoutSession/show?id=${encodeURIComponent(ck.id)}`;
   return s.payUrl;
 }
+
+// Caixa avulsa: cobrança única (Pix ou cartão). O cliente paga na fatura do Asaas.
+export async function startOneTime(env, request, cfg, s, value) {
+  const site = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
+  s.asaas = s.asaas || {};
+  if (!s.asaas.customer) {
+    const customer = await asaas(env, 'POST', '/customers', {
+      name: s.name, cpfCnpj: s.cpf, email: s.email || undefined, mobilePhone: s.phone,
+      address: s.addr, province: s.bairro, externalReference: s.id
+    });
+    s.asaas.customer = customer.id;
+  }
+  const pay = await asaas(env, 'POST', '/payments', {
+    customer: s.asaas.customer, billingType: s.pay === 'cartao' ? 'CREDIT_CARD' : 'PIX', value,
+    dueDate: todayBR(), externalReference: s.id,
+    description: `Caixa avulsa ${cfg.plans[s.plan].name} · entrega em ${s.date.split('-').reverse().join('/')}`.slice(0, 480),
+    callback: { successUrl: `${site}/?conta=${s.token}`, autoRedirect: true }
+  });
+  if (!pay.invoiceUrl) throw new HttpError(502, 'O Asaas não devolveu o link de pagamento');
+  s.asaas.payment = pay.id;
+  s.payUrl = pay.invoiceUrl;
+  return s.payUrl;
+}

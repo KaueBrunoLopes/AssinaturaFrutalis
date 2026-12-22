@@ -25,6 +25,14 @@ Fluxo de uma assinatura:
 
 A frequência de entrega (semanal, quinzenal ou mensal) só muda o valor do mês. A cobrança é sempre mensal, porque o Asaas não oferece Pix Automático em ciclo quinzenal e porque assim há menos tarifas.
 
+### Caixa avulsa (caixa de teste)
+
+Botão "Experimentar uma caixa" no site (`/#caixa`). O cliente escolhe o pacote e a data da entrega (só dias de entrega, a partir do prazo de preparo, até 45 dias) e paga uma vez, por Pix ou cartão (`POST /v3/payments` no Asaas, sem assinatura). O pedido é gravado com `kind: 'avulsa'` e entra na mesma esteira: Pedidos, Calendário, Produção e WhatsApp, só na data escolhida. Preço = preço por entrega do pacote + acréscimo (%) definido em Configurações, onde também dá para esconder a opção. No painel há o filtro "Caixas avulsas" e o botão "Nova caixa avulsa".
+
+### Cupons de desconto
+
+Criados em Configurações > Cupons: código, % ou valor fixo, se vale para assinatura, caixa avulsa ou ambas, validade, limite de usos e, na assinatura, se o desconto vale só na 1ª cobrança ou em todas. O cliente digita o código no resumo do pedido, e o servidor confere tudo de novo antes de cobrar. No caso da "1ª cobrança", quando o primeiro pagamento é confirmado a assinatura volta sozinha ao valor cheio no Asaas. Os usos são contados pelos próprios pedidos. A lista de cupons não aparece na configuração pública do site.
+
 ## Backups (três camadas)
 
 1. **D1 Time Travel:** o banco guarda sozinho o histórico e pode voltar a qualquer minuto dos últimos 30 dias (7 dias no plano gratuito do Workers, 30 no plano pago de US$ 5/mês).
