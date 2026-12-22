@@ -4,6 +4,11 @@ import { rid, now } from './util.js';
 // Mesmo texto que aparece ao lado da caixa de aceite em public/em-breve/index.html
 export const CONSENT = 'Aceito receber novidades da Frutalis por WhatsApp e e-mail.';
 
+// A lista com desconto fecha em 31/01/2027 às 23h59 de Três Lagoas (UTC-4).
+// A mesma data está em public/em-breve/index.html; tests/lista.mjs confere se são iguais.
+export const FECHA = '2027-02-01T04:00:00Z';
+export const listaAberta = (quando = Date.now()) => quando < Date.parse(FECHA);
+
 // Cria a tabela se a migração 0002 ainda não foi executada no banco
 export const ensureLeads = env => env.DB.prepare(`CREATE TABLE IF NOT EXISTS leads (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, source TEXT,

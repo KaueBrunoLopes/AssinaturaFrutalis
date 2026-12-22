@@ -1,4 +1,5 @@
 // Teste da lista de pré-lançamento contra `wrangler pages dev` (porta 8788, com DEV_ADMIN=1)
+import { FECHA, listaAberta } from '../functions/_lib/leads.js';
 const B = process.env.BASE || 'http://127.0.0.1:8788';
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
@@ -10,6 +11,9 @@ ok((await page('/')).includes('id="lista"'), 'domínio abre a página de pré-la
 ok(!/assinatura|pacote|pitaya|framboesa/i.test(await page('/')), 'página não revela o produto');
 ok((await page('/?plataforma')).includes('frutalis-mode'), '?plataforma abre a plataforma');
 ok((await page('/?conta=abc')).includes('frutalis-mode'), 'link do assinante abre a plataforma');
+
+ok((await page('/')).includes(`FECHA = Date.parse('${FECHA}')`), 'página e servidor usam a mesma data de fechamento');
+ok(listaAberta(Date.parse('2027-01-31T23:59:59-04:00')) && !listaAberta(Date.parse('2027-02-01T00:00:00-04:00')), 'lista fecha depois de 31/01/2027 às 23h59');
 
 const n = String(Date.now()).slice(-8), f = { name: 'Ana Teste', email: 'Ana@Exemplo.com', phone: `+55 (67) 9${n.slice(0, 4)}-${n.slice(4)}`, consent: true, source: 'instagram' };
 ok((await post({ ...f, email: 'ana' })).s === 400, 'recusa e-mail inválido');

@@ -32,8 +32,8 @@ p{margin:0}a{color:inherit}
 .hero{position:relative;background:var(--lime);overflow:hidden;padding-bottom:clamp(56px,7vw,96px)}
 header{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
 .brand{display:flex;align-items:center;gap:10px;font:700 25px Fraunces,Georgia,serif}
-.brand img{width:42px;height:42px}
-#estado{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;background:#fff;border-radius:99px;padding:8px 16px}
+.brand img{width:42px;height:42px;flex:none}
+#estado{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;background:#fff;border-radius:99px;padding:8px 16px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #estado::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--laranja)}
 .main{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
 
@@ -66,14 +66,16 @@ label{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;padding:8px 24px;border:0;border-radius:999px;background:var(--laranja);color:var(--noite);font:800 18px "Plus Jakarta Sans",system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s,transform .2s}
 .btn:hover{background:#ff9f45;transform:translateY(-2px)}
 .btn:disabled{opacity:.65;cursor:progress;transform:none}
-form .btn{margin-top:18px}
+.prazo{font-weight:800;color:var(--roxo);margin-top:16px;text-align:center}
+form .btn{margin-top:10px}
 .dica{font-size:14px;color:var(--mute);margin-top:5px}
 .livre{text-align:center;font-size:14px;color:var(--mute);margin-top:12px}
 .isca{position:absolute;left:-9999px}
 #ok{outline:0}
 #ok h2{font-size:clamp(30px,3vw,40px);margin-bottom:12px}
 .puxa{font-weight:700;margin-top:16px}
-#ok .btn{margin-top:24px}
+#ok .btn,#fechou .btn{margin-top:24px}
+#fechou h2{margin-bottom:12px}
 #aviso{margin-top:14px;font-size:14px;color:var(--mute)}
 
 .lista{padding-block:clamp(56px,8vw,104px)}
@@ -96,6 +98,10 @@ form .btn{margin-top:18px}
 .fim{background:var(--roxo);color:#fff;padding-block:clamp(56px,8vw,96px);text-align:center}
 .fim p{font-size:clamp(17px,1.6vw,20px);margin:14px auto 28px;max-width:32em}
 .fim .btn{max-width:360px;margin-inline:auto}
+.conta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:480px;margin:0 auto 28px}
+.conta:empty{display:none}
+.conta div{background:#ffffff1f;border-radius:18px;padding:14px 4px;font-size:14px}
+.conta b{display:block;font:800 clamp(32px,6vw,48px)/1.05 Fraunces,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 .barra{display:none}
 
 .duvidas{background:var(--pale);padding-block:clamp(56px,8vw,96px)}
@@ -134,12 +140,13 @@ footer a{padding-block:8px;margin-block:-8px}
   .sub{font-size:16px;line-height:1.45;margin-top:10px}
   .main{gap:18px}
   .card{padding:20px}
-  .card h2{font-size:23px;margin-bottom:12px}
+  .card form h2{font-size:20px;margin-bottom:10px}
   .campo{margin-bottom:10px}
   .campo input{min-height:48px}
   label{margin-bottom:4px}
   .dica{font-size:13px;margin-top:3px}
-  form .btn{margin-top:12px}
+  .prazo{font-size:15px;margin-top:8px}
+  form .btn{margin-top:6px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.f,.btn{transition:none}.f img{animation:none}}
 </style>
@@ -150,7 +157,7 @@ footer a{padding-block:8px;margin-block:-8px}
   <div class="f canto" style="--w:300px;--x:calc(100% - 170px);--y:calc(100% - 210px);--r:-38deg;--d:-4s" aria-hidden="true"><img src="/img/lista_folha2.webp" alt=""></div>
   <header class="wrap">
     <div class="brand"><img src="/logo.png" alt="">Frutalis</div>
-    <p id="estado">Lista aberta</p>
+    <p id="estado">Fecha em 31/01</p>
   </header>
   <main class="wrap main">
     <div>
@@ -175,10 +182,16 @@ footer a{padding-block:8px;margin-block:-8px}
         <div class="isca" aria-hidden="true"><label for="site">Não preencha</label><input id="site" name="site" tabindex="-1" autocomplete="off"></div>
         <label class="aceite" for="aceito"><input type="checkbox" id="aceito" aria-describedby="e-aceito"><span>Aceito receber novidades da Frutalis por WhatsApp e e-mail.</span></label>
         <p class="erro" id="e-aceito"></p>
+        <p class="prazo">O desconto fecha em 31/01, às 23h59.</p>
         <button class="btn" id="enviar">Quero pagar menos em 2027</button>
         <p class="livre">Grátis. Sem cartão. Saia quando quiser.</p>
         <p class="erro" id="e-geral" role="alert"></p>
       </form>
+      <div id="fechou" hidden>
+        <h2>A lista com desconto fechou</h2>
+        <p>As inscrições terminaram em 31/01, às 23h59. Para saber da novidade, acompanhe a Frutalis no Instagram.</p>
+        <a class="btn" href="https://www.instagram.com/frutalis.ms" target="_blank" rel="noopener">Abrir o Instagram</a>
+      </div>
       <div id="ok" tabindex="-1" hidden>
         <h2 id="oi"></h2>
         <p>Você está na lista, e o seu desconto de 2027 está garantido. A novidade chega primeiro no seu WhatsApp.</p>
@@ -190,7 +203,7 @@ footer a{padding-block:8px;margin-block:-8px}
   </main>
 </div>
 
-<section class="lista"><div class="wrap">
+<section class="lista" id="lados"><div class="wrap">
   <h2>De que lado você quer estar em 2027?</h2>
   <div class="lados">
     <div class="dentro"><h3>Na lista</h3><ul>
@@ -216,6 +229,7 @@ footer a{padding-block:8px;margin-block:-8px}
   <div>
     <details open><summary>Qual é a novidade?</summary><p>Ainda não podemos contar. Quem estiver na lista descobre primeiro.</p></details>
     <details><summary>Quais são as vantagens?</summary><p>Desconto e mais praticidade em 2027. O valor do desconto será revelado junto com a novidade, direto para quem se inscreveu.</p></details>
+    <details><summary>Até quando posso entrar na lista?</summary><p>Até 31 de janeiro de 2027, às 23h59, no horário de Três Lagoas. Depois disso, a inscrição com desconto é encerrada.</p></details>
     <details><summary>Como vocês vão falar comigo?</summary><p>Por WhatsApp e por e-mail, só com assuntos da Frutalis.</p></details>
     <details id="privacidade"><summary>O que acontece com os meus dados?</summary><p>Guardamos seu nome, e-mail e WhatsApp apenas para avisar sobre as novidades da Frutalis. Não vendemos seus dados. Para corrigir, apagar ou sair da lista, chame a gente no WhatsApp (67) 9280-9542.</p></details>
   </div>
@@ -223,7 +237,8 @@ footer a{padding-block:8px;margin-block:-8px}
 
 <section class="fim" id="fim"><div class="wrap">
   <h2>Vai ficar de fora?</h2>
-  <p>Quem não estiver na lista paga o preço normal.</p>
+  <p>A lista fecha em 31/01, às 23h59. Depois disso, o preço é o normal.</p>
+  <div class="conta" id="conta" role="timer" aria-label="Tempo até a lista fechar"></div>
   <a class="btn" href="#lista" data-ir>Entrar na lista</a>
 </div></section>
 
@@ -242,6 +257,28 @@ footer a{padding-block:8px;margin-block:-8px}
 const PREVIA = false; // true só na prévia fora do site: não envia o cadastro
 const $ = id => document.getElementById(id);
 const digits = s => s.replace(/\D/g, '');
+
+// Fim do prazo: 31/01/2027 às 23h59 em Três Lagoas (UTC-4). A API recusa cadastros depois disso.
+const FECHA = Date.parse('2027-02-01T04:00:00Z');
+let fechada = false;
+const dois = n => String(n).padStart(2, '0');
+$('conta').innerHTML = ['dias', 'horas', 'min', 'seg'].map(u => `<div><b></b>${u}</div>`).join('');
+function relogio() {
+  const s = Math.floor((FECHA - Date.now()) / 1000);
+  if (s <= 0) { encerrar(); return; }
+  const v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+  $('estado').textContent = v[0] ? `Fecha em ${v[0]}d ${dois(v[1])}h` : `Fecha em ${dois(v[1])}:${dois(v[2])}:${dois(v[3])}`;
+  document.querySelectorAll('#conta b').forEach((b, i) => { b.textContent = i ? dois(v[i]) : v[i]; });
+}
+function encerrar() {
+  if (fechada) return;
+  fechada = true; clearInterval(tique);
+  $('estado').textContent = 'Lista encerrada';
+  $('fim').hidden = $('lados').hidden = true;
+  if ($('ok').hidden) { $('form').hidden = true; $('fechou').hidden = false; }
+  arrumar();
+}
+const tique = setInterval(relogio, 1000);
 
 function fone() {
   let n = digits($('zap').value);
@@ -285,6 +322,8 @@ for (const a of document.querySelectorAll('[data-ir]')) a.addEventListener('clic
   if (!$('form').hidden) $('nome').focus({ preventScroll: true });
 });
 
+relogio();
+
 $('priv').addEventListener('click', () => { $('privacidade').open = true; });
 
 $('form').addEventListener('submit', async ev => {
@@ -301,6 +340,7 @@ $('form').addEventListener('submit', async ev => {
         body: JSON.stringify({ name: nome, phone: fone(), email: $('email').value.trim(), consent: true, site: $('site').value, source: new URLSearchParams(location.search).get('utm_source') || '' })
       });
       const j = await r.json().catch(() => ({}));
+      if (r.status === 410) { encerrar(); return; }
       if (!r.ok || !j.ok) throw new Error(j.error || 'Não foi possível salvar agora. Tente de novo em instantes.');
     }
     $('oi').textContent = `Pronto, ${nome.split(/\s+/)[0]}!`;

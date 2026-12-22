@@ -1,8 +1,9 @@
 // POST /api/lista: inscrição na lista de pré-lançamento
 import { json, body, handle, HttpError, digits, str } from '../_lib/util.js';
-import { saveLead } from '../_lib/leads.js';
+import { saveLead, listaAberta } from '../_lib/leads.js';
 
 export const onRequestPost = handle(async ({ request, env }) => {
+  if (!listaAberta()) throw new HttpError(410, 'A lista com desconto já fechou.');
   const b = await body(request, 5_000);
   if (b.site) throw new HttpError(400, 'Requisição inválida'); // campo isca contra robôs
   let phone = digits(b.phone);
