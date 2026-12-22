@@ -21,7 +21,7 @@
 /* Tríade do círculo cromático: verde (dominante), roxo (apoio) e laranja (destaque) */
 :root{color-scheme:light;--roxo:#5b2a8c;--noite:#2c1147;--laranja:#ff8b1f;--deep:#14391f;--green:#1f7a35;--lime:#d3f09c;--pale:#f3faef;--cherry:#d3222f;--mute:#4d6152;--line:#cfe0c8}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:20px}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
 body{margin:0;background:#fff;color:var(--deep);font:17px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.ano{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
 p{margin:0}a{color:inherit}
@@ -29,12 +29,18 @@ p{margin:0}a{color:inherit}
 .wrap{max-width:1200px;margin:0 auto;padding-inline:20px}
 [hidden]{display:none!important}
 
+.faixa{position:sticky;top:0;z-index:7;background:var(--roxo);color:#fff}
+.faixa .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 32px;padding-block:12px}
+#estado{font-weight:700;font-size:clamp(17px,1.7vw,22px);line-height:1.25;text-wrap:balance}
+.conta{display:grid;grid-template-columns:repeat(4,96px);gap:10px;flex:none}
+.conta:empty{display:none}
+.conta div{background:var(--laranja);color:var(--noite);border-radius:16px;padding:8px 4px 7px;font-size:14px;font-weight:700;line-height:1.2;text-align:center}
+.conta b{display:block;font:900 46px/1 Fraunces,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+
 .hero{position:relative;background:var(--lime);overflow:hidden;padding-bottom:clamp(56px,7vw,96px)}
-header{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
+header{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
 .brand{display:flex;align-items:center;gap:10px;font:700 25px Fraunces,Georgia,serif}
 .brand img{width:42px;height:42px;flex:none}
-#estado{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;background:#fff;border-radius:99px;padding:8px 16px;white-space:nowrap;font-variant-numeric:tabular-nums}
-#estado::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--laranja)}
 .main{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
 
 /* o ano meio escondido pelas folhas */
@@ -52,7 +58,7 @@ h1{font-size:clamp(36px,4.6vw,58px);line-height:1.04}
 .sub{font-size:clamp(17px,1.5vw,20px);max-width:34em;margin-top:16px}
 
 .card{position:relative;background:#fff;border-radius:28px;padding:clamp(22px,3vw,38px);box-shadow:0 30px 60px -30px #14391f80}
-.card h2{font-size:clamp(25px,2.4vw,31px);line-height:1.12;margin-bottom:20px}
+.card h2{font-size:clamp(23px,2vw,28px);line-height:1.12;margin-bottom:18px}
 label{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
 .campo{margin-bottom:16px}
 .campo input{width:100%;min-height:52px;padding:0 16px;font:500 17px "Plus Jakarta Sans",system-ui,sans-serif;color:inherit;background:var(--pale);border:1.5px solid var(--line);border-radius:14px}
@@ -66,7 +72,6 @@ label{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;padding:8px 24px;border:0;border-radius:999px;background:var(--laranja);color:var(--noite);font:800 18px "Plus Jakarta Sans",system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s,transform .2s}
 .btn:hover{background:#ff9f45;transform:translateY(-2px)}
 .btn:disabled{opacity:.65;cursor:progress;transform:none}
-.prazo{font-weight:800;color:var(--roxo);margin-top:16px;text-align:center}
 form .btn{margin-top:10px}
 .dica{font-size:14px;color:var(--mute);margin-top:5px}
 .livre{text-align:center;font-size:14px;color:var(--mute);margin-top:12px}
@@ -98,10 +103,6 @@ form .btn{margin-top:10px}
 .fim{background:var(--roxo);color:#fff;padding-block:clamp(56px,8vw,96px);text-align:center}
 .fim p{font-size:clamp(17px,1.6vw,20px);margin:14px auto 28px;max-width:32em}
 .fim .btn{max-width:360px;margin-inline:auto}
-.conta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:480px;margin:0 auto 28px}
-.conta:empty{display:none}
-.conta div{background:#ffffff1f;border-radius:18px;padding:14px 4px;font-size:14px}
-.conta b{display:block;font:800 clamp(32px,6vw,48px)/1.05 Fraunces,Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 .barra{display:none}
 
 .duvidas{background:var(--pale);padding-block:clamp(56px,8vw,96px)}
@@ -132,7 +133,7 @@ footer a{padding-block:8px;margin-block:-8px}
   .barra.sai{transform:translateY(100px);visibility:hidden}
 }
 @media(max-width:560px){
-  header{padding-block:12px}
+  header{padding-block:10px 4px}
   .brand img{width:36px;height:36px}
   .pratico .wrap{grid-template-columns:minmax(0,1fr)}
   .cena{width:66%;margin:8px 0 22px 14px}
@@ -145,19 +146,26 @@ footer a{padding-block:8px;margin-block:-8px}
   .campo input{min-height:48px}
   label{margin-bottom:4px}
   .dica{font-size:13px;margin-top:3px}
-  .prazo{font-size:15px;margin-top:8px}
-  form .btn{margin-top:6px}
+  .faixa .wrap{flex-direction:column;align-items:stretch;gap:8px;padding-block:10px}
+  #estado{font-size:15px;text-align:center}
+  .conta{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .conta div{border-radius:14px;padding:6px 2px 5px;font-size:13px}
+  .conta b{font-size:36px}
+  form .btn{margin-top:10px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.f,.btn{transition:none}.f img{animation:none}}
 </style>
 </head>
 <body>
+<div class="faixa"><div class="wrap">
+  <p id="estado">A lista dos primeiros fecha em 31/01, às 23h59</p>
+  <div class="conta" id="conta" role="timer" aria-label="Tempo até a lista fechar"></div>
+</div></div>
 <div class="hero" id="topo">
   <div class="f canto" style="--w:330px;--x:calc(100% - 210px);--y:-90px;--r:-140deg;--d:-2s" aria-hidden="true"><img src="/img/lista_folha1.webp" alt=""></div>
   <div class="f canto" style="--w:300px;--x:calc(100% - 170px);--y:calc(100% - 210px);--r:-38deg;--d:-4s" aria-hidden="true"><img src="/img/lista_folha2.webp" alt=""></div>
   <header class="wrap">
     <div class="brand"><img src="/logo.png" alt="">Frutalis</div>
-    <p id="estado">Fecha em 31/01</p>
   </header>
   <main class="wrap main">
     <div>
@@ -182,7 +190,6 @@ footer a{padding-block:8px;margin-block:-8px}
         <div class="isca" aria-hidden="true"><label for="site">Não preencha</label><input id="site" name="site" tabindex="-1" autocomplete="off"></div>
         <label class="aceite" for="aceito"><input type="checkbox" id="aceito" aria-describedby="e-aceito"><span>Aceito receber novidades da Frutalis por WhatsApp e e-mail.</span></label>
         <p class="erro" id="e-aceito"></p>
-        <p class="prazo">A lista fecha em 31/01, às 23h59.</p>
         <button class="btn" id="enviar">Quero ser dos primeiros</button>
         <p class="livre">Grátis. Sem cartão. Saia quando quiser.</p>
         <p class="erro" id="e-geral" role="alert"></p>
@@ -238,7 +245,6 @@ footer a{padding-block:8px;margin-block:-8px}
 <section class="fim" id="fim"><div class="wrap">
   <h2>Vai ficar sabendo depois?</h2>
   <p>A lista dos primeiros fecha em 31/01, às 23h59.</p>
-  <div class="conta" id="conta" role="timer" aria-label="Tempo até a lista fechar"></div>
   <a class="btn" href="#lista" data-ir>Quero fazer parte</a>
 </div></section>
 
@@ -267,13 +273,13 @@ function relogio() {
   const s = Math.floor((FECHA - Date.now()) / 1000);
   if (s <= 0) { encerrar(); return; }
   const v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
-  $('estado').textContent = v[0] ? `Fecha em ${v[0]}d ${dois(v[1])}h` : `Fecha em ${dois(v[1])}:${dois(v[2])}:${dois(v[3])}`;
   document.querySelectorAll('#conta b').forEach((b, i) => { b.textContent = i ? dois(v[i]) : v[i]; });
 }
 function encerrar() {
   if (fechada) return;
   fechada = true; clearInterval(tique);
-  $('estado').textContent = 'Lista encerrada';
+  $('estado').textContent = 'A lista dos primeiros está encerrada';
+  $('conta').hidden = true;
   $('fim').hidden = $('lados').hidden = true;
   if ($('ok').hidden) { $('form').hidden = true; $('fechou').hidden = false; }
   arrumar();
@@ -311,7 +317,7 @@ function arrumar() {
   zap.classList.toggle('sai', !!visto.form && !feito);
   barra.classList.toggle('sai', feito || !!visto.enviar || !!visto.fim || $('form').contains(document.activeElement));
 }
-const olho = new IntersectionObserver(es => { for (const e of es) visto[e.target.id] = e.isIntersecting; arrumar(); });
+const olho = new IntersectionObserver(es => { for (const e of es) visto[e.target.id] = e.target.id === 'enviar' ? e.intersectionRatio > 0.7 : e.isIntersecting; arrumar(); }, { threshold: [0, 0.7] });
 for (const id of ['form', 'enviar', 'fim']) olho.observe($(id));
 $('form').addEventListener('focusin', arrumar);
 $('form').addEventListener('focusout', () => setTimeout(arrumar));
