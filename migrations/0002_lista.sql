@@ -1,4 +1,4 @@
--- Lista de pré-lançamento (página "2027"). A API também cria esta tabela sozinha se ela não existir.
+-- Lista de pré-lançamento (página "2027"). O site da pasta lista/ também cria esta tabela sozinho no primeiro cadastro.
 CREATE TABLE IF NOT EXISTS leads (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,

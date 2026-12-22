@@ -4,8 +4,6 @@ compatibility_date = "2026-12-01"
 
 [vars]
 SITE_URL = "https://frutalis.com.br"
-# "1": o domínio abre a página de pré-lançamento. No dia do lançamento, troque para "0".
-PRELANCAMENTO = "1"
 
 [[d1_databases]]
 binding = "DB"

@@ -101,16 +101,24 @@ SITE_URL=http://127.0.0.1:8788
 
 O mesmo `public/app.js` roda como protótipo (dados de exemplo no navegador) quando a página não tem `<meta name="frutalis-mode" content="live">`.
 
-## Página de pré-lançamento (lista de 2027)
+## Lista de pré-lançamento (site temporário)
 
-- Página: `public/em-breve/index.html`. Enquanto `PRELANCAMENTO = "1"` no `wrangler.toml`, ela abre em `frutalis.com.br`. **No dia do lançamento, troque para `"0"`** e faça o deploy.
-- Até lá, `functions/_middleware.js` manda para a lista quem não fez o login do painel, em qualquer endereço. A equipe entra em `frutalis.com.br/admin/` (depois do passo 4) e então vê a plataforma em `frutalis.com.br/?plataforma`. No Access, deixe a opção **Cookie Path Attribute** desligada, para o login valer no site todo.
-- A lista fecha em 31/01/2027 às 23h59 (Três Lagoas). A página encerra o formulário e a API recusa novos cadastros. Para mudar a data, altere `FECHA` em `functions/_lib/leads.js` e em `public/em-breve/index.html`, além dos textos da página.
-- Os inscritos ficam na tabela `leads` do D1. A API cria a tabela sozinha no primeiro cadastro, e ela entra nos backups.
-- Ver, buscar, apagar e baixar a planilha: `frutalis.com.br/admin/lista/` (depois do passo 4). Antes disso, use o Console do D1: `SELECT name, email, phone, source, created_at FROM leads ORDER BY created_at DESC;`
-- Para saber de onde veio cada inscrito, divulgue com `?utm_source=`, por exemplo `frutalis.com.br/?utm_source=instagram`.
-- Só para colocar esta página no ar bastam os passos 1, 2 e 3 do guia acima. Os segredos do Asaas e do Access podem ficar para depois.
-- Testes: `node tests/acesso.mjs` (sozinho) e `node tests/lista.mjs` (com `npm run dev` rodando).
+A pasta `lista/` é um site separado da plataforma: `frutalis2027.pages.dev`. Ele não contém nenhum arquivo da plataforma, dos pacotes ou dos preços, e não depende do domínio, do R2, do Asaas nem do Access.
+
+**Publicar:** Workers & Pages > Create application > Pages > Import an existing Git repository, e escolha este repositório.
+- Project name: `frutalis2027` (vira o endereço)
+- Production branch: `main`
+- Build command: `exit 0`
+- Build output directory: `public`
+- Root directory (advanced) > Path: `lista`
+
+**Ver os inscritos:** em Settings > Variables and Secrets, crie o segredo `SENHA_INSCRITOS` (12 caracteres ou mais) e publique de novo. Depois abra `/inscritos/`, com usuário `frutalis` e essa senha. Dá para buscar, chamar no WhatsApp, apagar e baixar a planilha.
+
+- Os inscritos ficam na tabela `leads` do mesmo banco D1 da plataforma e entram nos backups dela.
+- A lista fecha em 31/01/2027 às 23h59 (Três Lagoas). Para mudar, altere `FECHA` em `lista/functions/_lib/leads.js` e em `lista/public/index.html`, além dos textos.
+- Para saber de onde veio cada inscrito, divulgue com `?utm_source=`, por exemplo `frutalis2027.pages.dev/?utm_source=instagram`.
+- Se o endereço final for outro, troque `frutalis2027.pages.dev` no topo de `lista/public/index.html` (imagem de compartilhamento).
+- Teste: `npm run dev:lista` e, em outro terminal, `npm run test:lista`.
 
 ## Créditos
 Frutas e legumes 3D: Poly Haven (CC0). Uma solução Tooru.
