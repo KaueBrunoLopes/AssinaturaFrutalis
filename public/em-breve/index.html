@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frutalis em 2027</title>
-<meta name="description" content="Uma novidade da Frutalis chega em 2027. Entre na lista e conheça antes de todo mundo.">
-<meta property="og:title" content="Faça parte dos primeiros">
-<meta property="og:description" content="Uma novidade da Frutalis chega em 2027. Quem está na lista conhece antes de todo mundo.">
+<meta name="description" content="A Frutalis prepara uma novidade para 2027. Entre na lista, receba o convite antes e garanta seu desconto.">
+<meta property="og:title" content="Vem novidade aí, e você pode chegar antes">
+<meta property="og:description" content="Entre na lista da Frutalis, receba o convite antes de todo mundo e garanta seu desconto.">
 <meta property="og:image" content="https://frutalis.com.br/img/lista_capa.jpg">
 <meta property="og:url" content="https://frutalis.com.br/">
 <meta property="og:type" content="website">
@@ -44,7 +44,7 @@ header{position:relative;z-index:3;display:flex;align-items:center;justify-conte
 .main{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
 
 /* o ano meio escondido pelas folhas */
-.cena{position:relative;container-type:inline-size;margin-bottom:58px}
+.cena{position:relative;container-type:inline-size;margin-bottom:58px;width:88%}
 .ano{font-size:40cqw;font-weight:900;line-height:.95;letter-spacing:-.045em;white-space:nowrap;position:relative;color:var(--roxo)}
 .f{position:absolute;width:var(--w);left:var(--x);top:var(--y);transform:rotate(var(--r));transform-origin:50% 100%;transition:transform 1.4s cubic-bezier(.3,.9,.3,1);will-change:transform}
 .f img{display:block;width:100%;animation:brisa 7s ease-in-out var(--d,0s) infinite alternate;transform-origin:50% 100%}
@@ -53,8 +53,15 @@ header{position:relative;z-index:3;display:flex;align-items:center;justify-conte
 .abriu .frente{transform:translate(var(--sx),var(--sy)) rotate(var(--sr));z-index:-1}
 .cena{isolation:isolate}
 .canto{z-index:1}
+.texto{position:relative}
+.selo{position:absolute;z-index:3;right:-34px;top:-46px;width:176px;aspect-ratio:1;display:grid;place-items:center;transform:rotate(9deg);color:var(--noite);text-decoration:none;filter:drop-shadow(0 10px 12px #14391f59);animation:chega .7s cubic-bezier(.3,1.7,.5,1) .5s backwards;transition:transform .25s}
+.selo:hover{transform:rotate(0) scale(1.05)}
+.selo svg{position:absolute;inset:0;width:100%}
+.selo span{position:relative;font:900 23px/1.04 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;text-align:center;letter-spacing:-.02em}
+.selo b{display:block;font-weight:inherit}
+@keyframes chega{from{transform:rotate(-50deg) scale(0)}}
 
-h1{font-size:clamp(36px,4.6vw,58px);line-height:1.04}
+h1{font-size:clamp(36px,3.45vw,48px);line-height:1.04}
 .sub{font-size:clamp(17px,1.5vw,20px);max-width:34em;margin-top:16px}
 
 .card{position:relative;background:#fff;border-radius:28px;padding:clamp(22px,3vw,38px);box-shadow:0 30px 60px -30px #14391f80}
@@ -124,7 +131,8 @@ footer a{padding-block:8px;margin-block:-8px}
 
 @media(max-width:860px){
   .main{grid-template-columns:minmax(0,1fr)}
-  .cena{margin-bottom:34px;max-width:520px}
+  .cena{margin-bottom:34px;max-width:480px}
+  .selo{right:0;top:-20px}
   .canto{display:none}
   .zap.sai{transform:scale(0);visibility:hidden}
   .lados,.duvidas .wrap{grid-template-columns:minmax(0,1fr)}
@@ -137,7 +145,9 @@ footer a{padding-block:8px;margin-block:-8px}
   .brand img{width:36px;height:36px}
   .pratico .wrap{grid-template-columns:minmax(0,1fr)}
   .cena{width:66%;margin:8px 0 22px 14px}
-  h1{font-size:32px}
+  .selo{width:124px;right:-10px;top:-34px}
+  .selo span{font-size:16.5px}
+  h1{font-size:28px}
   .sub{font-size:16px;line-height:1.45;margin-top:10px}
   .main{gap:18px}
   .card{padding:20px}
@@ -153,12 +163,12 @@ footer a{padding-block:8px;margin-block:-8px}
   .conta b{font-size:36px}
   form .btn{margin-top:10px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.f,.btn{transition:none}.f img{animation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.f,.btn{transition:none}.f img,.selo{animation:none}}
 </style>
 </head>
 <body>
 <div class="faixa"><div class="wrap">
-  <p id="estado">A lista dos primeiros fecha em 31/01, às 23h59</p>
+  <p id="estado">A lista fecha em 31/01, às 23h59</p>
   <div class="conta" id="conta" role="timer" aria-label="Tempo até a lista fechar"></div>
 </div></div>
 <div class="hero" id="topo">
@@ -168,7 +178,7 @@ footer a{padding-block:8px;margin-block:-8px}
     <div class="brand"><img src="/logo.png" alt="">Frutalis</div>
   </header>
   <main class="wrap main">
-    <div>
+    <div class="texto">
       <div class="cena" id="cena" aria-hidden="true">
         <div class="f" style="--w:15%;--x:20%;--y:-14%;--r:-24deg;--d:-3s"><img src="/img/lista_folha3.webp" alt=""></div>
         <div class="f" style="--w:27%;--x:66%;--y:-16%;--r:22deg;--d:-1s"><img src="/img/lista_folha1.webp" alt=""></div>
@@ -178,30 +188,31 @@ footer a{padding-block:8px;margin-block:-8px}
         <div class="f frente" style="--w:25%;--x:42%;--y:52%;--r:-12deg;--d:-6s;--sx:10%;--sy:-108%;--sr:10deg"><img src="/img/lista_folha1.webp" alt=""></div>
         <div class="f frente" style="--w:27%;--x:78%;--y:42%;--r:38deg;--d:-4s;--sx:-6%;--sy:-40%;--sr:62deg"><img src="/img/lista_folha2.webp" alt=""></div>
       </div>
-      <h1>Faça parte dos primeiros</h1>
-      <p class="sub">Uma novidade da Frutalis chega em 2027 para deixar a sua semana mais prática. Quem está na lista conhece antes de todo mundo.</p>
+      <a class="selo" id="selo" href="#lista" data-ir><svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100.0,2.0 114.2,19.2 133.5,7.9 141.0,29.0 163.0,24.9 162.8,47.3 184.9,51.0 177.1,72.0 196.5,83.0 182.0,100.0 196.5,117.0 177.1,128.0 184.9,149.0 162.8,152.7 163.0,175.1 141.0,171.0 133.5,192.1 114.2,180.8 100.0,198.0 85.8,180.8 66.5,192.1 59.0,171.0 37.0,175.1 37.2,152.7 15.1,149.0 22.9,128.0 3.5,117.0 18.0,100.0 3.5,83.0 22.9,72.0 15.1,51.0 37.2,47.3 37.0,24.9 59.0,29.0 66.5,7.9 85.8,19.2" fill="#ff8b1f"/><circle cx="100" cy="100" r="78" fill="none" stroke="#2c1147" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round"/></svg><span>Garanta <b>seu</b> desconto</span></a>
+      <h1>Vem novidade aí,<br> e você pode chegar antes</h1>
+      <p class="sub">A Frutalis prepara algo para deixar a sua semana mais prática em 2027. Faça parte da lista e receba o convite antes de todo mundo.</p>
     </div>
     <div class="card" id="lista">
       <form id="form" novalidate>
-        <h2>Seu lugar entre os primeiros</h2>
+        <h2>Reserve seu lugar na lista</h2>
         <div class="campo"><label for="nome">Nome</label><input id="nome" name="name" autocomplete="name" maxlength="120" aria-describedby="e-nome"><p class="erro" id="e-nome"></p></div>
-        <div class="campo"><label for="zap">WhatsApp</label><input id="zap" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(67) 90000-0000" maxlength="20" aria-describedby="d-zap e-zap"><p class="dica" id="d-zap">É por aqui que o seu convite chega.</p><p class="erro" id="e-zap"></p></div>
+        <div class="campo"><label for="zap">WhatsApp</label><input id="zap" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(67) 90000-0000" maxlength="20" aria-describedby="d-zap e-zap"><p class="dica" id="d-zap">É por aqui que chegam o convite e o desconto.</p><p class="erro" id="e-zap"></p></div>
         <div class="campo"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" maxlength="160" aria-describedby="e-email"><p class="erro" id="e-email"></p></div>
         <div class="isca" aria-hidden="true"><label for="site">Não preencha</label><input id="site" name="site" tabindex="-1" autocomplete="off"></div>
         <label class="aceite" for="aceito"><input type="checkbox" id="aceito" aria-describedby="e-aceito"><span>Aceito receber novidades da Frutalis por WhatsApp e e-mail.</span></label>
         <p class="erro" id="e-aceito"></p>
-        <button class="btn" id="enviar">Quero ser dos primeiros</button>
+        <button class="btn" id="enviar">Quero fazer parte</button>
         <p class="livre">Grátis. Sem cartão. Saia quando quiser.</p>
         <p class="erro" id="e-geral" role="alert"></p>
       </form>
       <div id="fechou" hidden>
-        <h2>A lista dos primeiros fechou</h2>
+        <h2>A lista fechou</h2>
         <p>As inscrições terminaram em 31/01, às 23h59. Para saber da novidade, acompanhe a Frutalis no Instagram.</p>
         <a class="btn" href="https://www.instagram.com/frutalis.ms" target="_blank" rel="noopener">Abrir o Instagram</a>
       </div>
       <div id="ok" tabindex="-1" hidden>
         <h2 id="oi"></h2>
-        <p>Agora você faz parte dos primeiros. A novidade chega no seu WhatsApp antes do anúncio geral.</p>
+        <p>Você faz parte da lista, e o seu desconto está garantido. O convite chega no seu WhatsApp antes do anúncio geral.</p>
         <p class="puxa">Quem você quer levar junto?</p>
         <a class="btn" id="amigo" target="_blank" rel="noopener">Convidar no WhatsApp</a>
         <p id="aviso" hidden>Esta é uma prévia: o cadastro não foi salvo.</p>
@@ -211,31 +222,31 @@ footer a{padding-block:8px;margin-block:-8px}
 </div>
 
 <section class="lista" id="lados"><div class="wrap">
-  <h2>Uns chegam antes, outros ficam sabendo depois</h2>
+  <h2>O que só quem está na lista tem</h2>
   <div class="lados">
-    <div class="dentro"><h3>Os primeiros</h3><ul>
-      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#ff8b1f"/><path d="m8.500 15.500 4.500 4.500 8.500-9.500" fill="none" stroke="#2c1147" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Conhecem a novidade antes</span></li>
-      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#ff8b1f"/><path d="m8.500 15.500 4.500 4.500 8.500-9.500" fill="none" stroke="#2c1147" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Recebem convite no WhatsApp</span></li>
-      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#ff8b1f"/><path d="m8.500 15.500 4.500 4.500 8.500-9.500" fill="none" stroke="#2c1147" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Têm vantagens só da lista</span></li>
+    <div class="dentro"><h3>Na lista</h3><ul>
+      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#ff8b1f"/><path d="m8.500 15.500 4.500 4.500 8.500-9.500" fill="none" stroke="#2c1147" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Conhece a novidade antes</span></li>
+      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#ff8b1f"/><path d="m8.500 15.500 4.500 4.500 8.500-9.500" fill="none" stroke="#2c1147" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ganha desconto em 2027</span></li>
+      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#ff8b1f"/><path d="m8.500 15.500 4.500 4.500 8.500-9.500" fill="none" stroke="#2c1147" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Recebe convite no WhatsApp</span></li>
     </ul></div>
-    <div class="fora"><h3>Todo mundo</h3><ul>
+    <div class="fora"><h3>Fora da lista</h3><ul>
       <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#cdd2cb"/><path d="m10 10 10 10M20 10 10 20" stroke="#4a544c" stroke-width="3" stroke-linecap="round"/></svg><span>Conhece no anúncio geral</span></li>
-      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#cdd2cb"/><path d="m10 10 10 10M20 10 10 20" stroke="#4a544c" stroke-width="3" stroke-linecap="round"/></svg><span>Não recebe convite</span></li>
-      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#cdd2cb"/><path d="m10 10 10 10M20 10 10 20" stroke="#4a544c" stroke-width="3" stroke-linecap="round"/></svg><span>Fica sem as vantagens</span></li>
+      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#cdd2cb"/><path d="m10 10 10 10M20 10 10 20" stroke="#4a544c" stroke-width="3" stroke-linecap="round"/></svg><span>Não tem o desconto</span></li>
+      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#cdd2cb"/><path d="m10 10 10 10M20 10 10 20" stroke="#4a544c" stroke-width="3" stroke-linecap="round"/></svg><span>Fica sem convite</span></li>
     </ul></div>
   </div>
 </div></section>
 
 <section class="pratico"><div class="wrap">
   <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#2c1147"/><circle cx="36" cy="36" r="27" fill="#fff"/><path d="M36 18v18l12 8" fill="none" stroke="#5b2a8c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <div><h2>Menos uma coisa para resolver na sua semana</h2><p>É para isso que a novidade está sendo feita. O resto a gente conta primeiro para quem faz parte da lista.</p></div>
+  <div><h2>Menos uma coisa para resolver na sua semana</h2><p>É para isso que a novidade está sendo feita. O que ela é, a gente conta primeiro para a lista.</p></div>
 </div></section>
 
 <section class="duvidas"><div class="wrap">
   <h2>Curiosidade é normal</h2>
   <div>
     <details open><summary>Qual é a novidade?</summary><p>Ainda não podemos contar. Quem estiver na lista descobre primeiro.</p></details>
-    <details><summary>O que os primeiros ganham?</summary><p>Convite para conhecer a novidade antes do anúncio geral e vantagens que ficam só na lista, incluindo um desconto. Os detalhes chegam junto com o convite.</p></details>
+    <details><summary>O que eu ganho entrando na lista?</summary><p>Um convite para conhecer a novidade antes do anúncio geral e um desconto que fica só na lista. Os detalhes chegam junto com o convite.</p></details>
     <details><summary>Até quando posso entrar na lista?</summary><p>Até 31 de janeiro de 2027, às 23h59, no horário de Três Lagoas. Depois disso, as inscrições são encerradas.</p></details>
     <details><summary>Como vocês vão falar comigo?</summary><p>Por WhatsApp e por e-mail, só com assuntos da Frutalis.</p></details>
     <details id="privacidade"><summary>O que acontece com os meus dados?</summary><p>Guardamos seu nome, e-mail e WhatsApp apenas para avisar sobre as novidades da Frutalis. Não vendemos seus dados. Para corrigir, apagar ou sair da lista, chame a gente no WhatsApp (67) 9280-9542.</p></details>
@@ -243,9 +254,9 @@ footer a{padding-block:8px;margin-block:-8px}
 </div></section>
 
 <section class="fim" id="fim"><div class="wrap">
-  <h2>Vai ficar sabendo depois?</h2>
-  <p>A lista dos primeiros fecha em 31/01, às 23h59.</p>
-  <a class="btn" href="#lista" data-ir>Quero fazer parte</a>
+  <h2>Vem com a gente?</h2>
+  <p>Quem entra até 31/01 garante o convite, o desconto e a novidade antes de todo mundo.</p>
+  <a class="btn" href="#lista" data-ir>Garantir meu lugar</a>
 </div></section>
 
 <footer><div class="wrap">
@@ -256,7 +267,7 @@ footer a{padding-block:8px;margin-block:-8px}
 
 <a class="zap" href="https://wa.me/556792809542?text=Oi!%20Vim%20pela%20p%C3%A1gina%20de%202027." target="_blank" rel="noopener" aria-label="Falar com a Frutalis no WhatsApp"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.200Zm4.6-6.100c-.3-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.200-.3.200-.5.100a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.200-.4.700-1.300.1-.2 0-.3 0-.500l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.100-.7.300-.7.700-1 1.500-1 2.400.1 1 .5 2 1.100 2.800 1.300 1.900 2.900 3.300 5 4.100 1.800.7 2.500.7 3.300.5.600-.1 1.500-.6 1.700-1.200.2-.6.200-1.100.1-1.200 0-.100-.2-.200-.4-.300Z"/></svg></a>
 
-<a class="btn barra sai" href="#lista" data-ir>Quero fazer parte</a>
+<a class="btn barra sai" href="#lista" data-ir>Garantir meu lugar</a>
 
 <script>
 {
@@ -278,9 +289,9 @@ function relogio() {
 function encerrar() {
   if (fechada) return;
   fechada = true; clearInterval(tique);
-  $('estado').textContent = 'A lista dos primeiros está encerrada';
+  $('estado').textContent = 'A lista está encerrada';
   $('conta').hidden = true;
-  $('fim').hidden = $('lados').hidden = true;
+  $('fim').hidden = $('lados').hidden = $('selo').hidden = true;
   if ($('ok').hidden) { $('form').hidden = true; $('fechou').hidden = false; }
   arrumar();
 }
@@ -350,7 +361,7 @@ $('form').addEventListener('submit', async ev => {
       if (!r.ok || !j.ok) throw new Error(j.error || 'Não foi possível salvar agora. Tente de novo em instantes.');
     }
     $('oi').textContent = `Pronto, ${nome.split(/\s+/)[0]}!`;
-    $('amigo').href = 'https://wa.me/?text=' + encodeURIComponent('Entrei na lista dos primeiros da Frutalis. Vem novidade em 2027, e quem está na lista conhece antes de todo mundo. Vem junto: https://frutalis.com.br/?utm_source=amigo');
+    $('amigo').href = 'https://wa.me/?text=' + encodeURIComponent('Entrei na lista da Frutalis. Vem novidade em 2027, com convite e desconto só para quem está na lista. Vem junto: https://frutalis.com.br/?utm_source=amigo');
     $('aviso').hidden = !PREVIA;
     $('form').hidden = true; $('form').reset();
     $('ok').hidden = false; $('ok').focus({ preventScroll: true });
@@ -361,7 +372,7 @@ $('form').addEventListener('submit', async ev => {
   } catch (e) {
     $('e-geral').textContent = e instanceof TypeError ? 'Sem conexão. Confira a internet e tente de novo.' : e.message;
   }
-  btn.disabled = false; btn.textContent = 'Quero ser dos primeiros';
+  btn.disabled = false; btn.textContent = 'Quero fazer parte';
 });
 }
 </script>
