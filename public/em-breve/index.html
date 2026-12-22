@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frutalis em 2027</title>
 <meta name="description" content="Uma novidade da Frutalis está amadurecendo. Entre na lista e garanta desconto e praticidade em 2027.">
-<meta property="og:title" content="Mais desconto e praticidade para você em 2027">
+<meta property="og:title" content="Em 2027, quem está na lista paga menos">
 <meta property="og:description" content="Entre na lista da Frutalis, saiba primeiro e garanta seu desconto.">
 <meta property="og:image" content="https://frutalis.com.br/img/lista_capa.jpg">
 <meta property="og:url" content="https://frutalis.com.br/">
@@ -33,7 +33,8 @@ p{margin:0}a{color:inherit}
 header{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
 .brand{display:flex;align-items:center;gap:10px;font:700 25px Fraunces,Georgia,serif}
 .brand img{width:42px;height:42px}
-#dias{font-weight:700;font-size:15px;text-align:right}
+#estado{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;background:#fff;border-radius:99px;padding:8px 16px}
+#estado::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--laranja)}
 .main{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
 
 /* o ano meio escondido pelas folhas */
@@ -66,19 +67,36 @@ label{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
 .btn:hover{background:#ff9f45;transform:translateY(-2px)}
 .btn:disabled{opacity:.65;cursor:progress;transform:none}
 form .btn{margin-top:18px}
+.dica{font-size:14px;color:var(--mute);margin-top:5px}
 .livre{text-align:center;font-size:14px;color:var(--mute);margin-top:12px}
 .isca{position:absolute;left:-9999px}
 #ok{outline:0}
 #ok h2{font-size:clamp(30px,3vw,40px);margin-bottom:12px}
+.puxa{font-weight:700;margin-top:16px}
 #ok .btn{margin-top:24px}
 #aviso{margin-top:14px;font-size:14px;color:var(--mute)}
 
 .lista{padding-block:clamp(56px,8vw,104px)}
 .lista h2,.duvidas h2{font-size:clamp(32px,4.2vw,50px);line-height:1.06}
-.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:clamp(28px,4vw,48px)}
-.tres>div{border-radius:28px;padding:clamp(24px,2.6vw,34px);background:var(--c);color:var(--t)}
-.tres h3{font-size:clamp(28px,2.7vw,36px);line-height:1.08;margin-bottom:10px}
-.tres svg{width:72px;height:72px;display:block;margin-bottom:clamp(28px,5vw,64px)}
+.lados{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:center;margin-top:clamp(28px,4vw,48px)}
+.lados>div{border-radius:30px;padding:clamp(26px,3.4vw,46px)}
+.dentro{background:var(--roxo);color:#fff}
+.fora{background:#eceeea;color:#4a544c}
+.lados h3{font-size:clamp(28px,3vw,40px);line-height:1.08;margin-bottom:22px}
+.lados ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.lados li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:14px;align-items:center}
+.dentro li{font-size:clamp(18px,1.7vw,21px);font-weight:700}
+.lados svg{width:30px;height:30px}
+
+.pratico{background:var(--laranja);color:var(--noite);padding-block:clamp(48px,6vw,80px)}
+.pratico .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(22px,5vw,64px);align-items:center}
+.pratico svg{width:clamp(76px,14vw,170px);display:block}
+.pratico h2,.fim h2{font-size:clamp(32px,4.6vw,56px);line-height:1.05}
+.pratico p{font-size:clamp(17px,1.6vw,20px);margin-top:12px;max-width:36em}
+.fim{background:var(--roxo);color:#fff;padding-block:clamp(56px,8vw,96px);text-align:center}
+.fim p{font-size:clamp(17px,1.6vw,20px);margin:14px auto 28px;max-width:32em}
+.fim .btn{max-width:360px;margin-inline:auto}
+.barra{display:none}
 
 .duvidas{background:var(--pale);padding-block:clamp(56px,8vw,96px)}
 .duvidas .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,5vw,72px)}
@@ -102,8 +120,26 @@ footer a{padding-block:8px;margin-block:-8px}
   .cena{margin-bottom:34px;max-width:520px}
   .canto{display:none}
   .zap.sai{transform:scale(0);visibility:hidden}
-  .tres,.duvidas .wrap{grid-template-columns:minmax(0,1fr)}
-  .tres svg{width:60px;height:60px;margin-bottom:20px}
+  .lados,.duvidas .wrap{grid-template-columns:minmax(0,1fr)}
+  .barra{display:flex;position:fixed;left:16px;right:16px;bottom:16px;width:auto;z-index:8;box-shadow:0 14px 30px -10px #14391fb0;transition:transform .25s,visibility .25s,right .25s}
+  .zap:not(.sai)~.barra{right:90px}
+  .barra.sai{transform:translateY(100px);visibility:hidden}
+}
+@media(max-width:560px){
+  header{padding-block:12px}
+  .brand img{width:36px;height:36px}
+  .pratico .wrap{grid-template-columns:minmax(0,1fr)}
+  .cena{width:66%;margin:8px 0 22px 14px}
+  h1{font-size:32px}
+  .sub{font-size:16px;line-height:1.45;margin-top:10px}
+  .main{gap:18px}
+  .card{padding:20px}
+  .card h2{font-size:23px;margin-bottom:12px}
+  .campo{margin-bottom:10px}
+  .campo input{min-height:48px}
+  label{margin-bottom:4px}
+  .dica{font-size:13px;margin-top:3px}
+  form .btn{margin-top:12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.f,.btn{transition:none}.f img{animation:none}}
 </style>
@@ -114,7 +150,7 @@ footer a{padding-block:8px;margin-block:-8px}
   <div class="f canto" style="--w:300px;--x:calc(100% - 170px);--y:calc(100% - 210px);--r:-38deg;--d:-4s" aria-hidden="true"><img src="/img/lista_folha2.webp" alt=""></div>
   <header class="wrap">
     <div class="brand"><img src="/logo.png" alt="">Frutalis</div>
-    <p id="dias"></p>
+    <p id="estado">Lista aberta</p>
   </header>
   <main class="wrap main">
     <div>
@@ -127,26 +163,27 @@ footer a{padding-block:8px;margin-block:-8px}
         <div class="f frente" style="--w:25%;--x:42%;--y:52%;--r:-12deg;--d:-6s;--sx:10%;--sy:-108%;--sr:10deg"><img src="/img/lista_folha1.webp" alt=""></div>
         <div class="f frente" style="--w:27%;--x:78%;--y:42%;--r:38deg;--d:-4s;--sx:-6%;--sy:-40%;--sr:62deg"><img src="/img/lista_folha2.webp" alt=""></div>
       </div>
-      <h1>Mais desconto e praticidade para você</h1>
-      <p class="sub">Uma novidade da Frutalis está amadurecendo para facilitar a sua rotina. Entre na lista agora e garanta seu desconto em 2027.</p>
+      <h1>Em 2027, quem está na lista paga menos</h1>
+      <p class="sub">A Frutalis está preparando uma novidade para facilitar a sua semana. O desconto é só para quem se inscrever antes.</p>
     </div>
     <div class="card" id="lista">
       <form id="form" novalidate>
-        <h2>Garanta seu desconto em 2027</h2>
+        <h2>Entre na lista e pague menos</h2>
         <div class="campo"><label for="nome">Nome</label><input id="nome" name="name" autocomplete="name" maxlength="120" aria-describedby="e-nome"><p class="erro" id="e-nome"></p></div>
-        <div class="campo"><label for="zap">WhatsApp</label><input id="zap" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(67) 90000-0000" maxlength="20" aria-describedby="e-zap"><p class="erro" id="e-zap"></p></div>
+        <div class="campo"><label for="zap">WhatsApp</label><input id="zap" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(67) 90000-0000" maxlength="20" aria-describedby="d-zap e-zap"><p class="dica" id="d-zap">É por aqui que você recebe seu desconto.</p><p class="erro" id="e-zap"></p></div>
         <div class="campo"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" maxlength="160" aria-describedby="e-email"><p class="erro" id="e-email"></p></div>
         <div class="isca" aria-hidden="true"><label for="site">Não preencha</label><input id="site" name="site" tabindex="-1" autocomplete="off"></div>
         <label class="aceite" for="aceito"><input type="checkbox" id="aceito" aria-describedby="e-aceito"><span>Aceito receber novidades da Frutalis por WhatsApp e e-mail.</span></label>
         <p class="erro" id="e-aceito"></p>
-        <button class="btn" id="enviar">Quero meu desconto</button>
-        <p class="livre">É de graça e sem compromisso.</p>
+        <button class="btn" id="enviar">Quero pagar menos em 2027</button>
+        <p class="livre">Grátis. Sem cartão. Saia quando quiser.</p>
         <p class="erro" id="e-geral" role="alert"></p>
       </form>
       <div id="ok" tabindex="-1" hidden>
         <h2 id="oi"></h2>
-        <p>Seu desconto de 2027 está reservado. Quando a novidade estiver no ponto, avisamos você primeiro pelo WhatsApp e pelo <span style="white-space:nowrap">e-mail</span>.</p>
-        <a class="btn" id="amigo" target="_blank" rel="noopener">Contar para um amigo</a>
+        <p>Você está na lista, e o seu desconto de 2027 está garantido. A novidade chega primeiro no seu WhatsApp.</p>
+        <p class="puxa">Conhece alguém que também gosta de pagar menos?</p>
+        <a class="btn" id="amigo" target="_blank" rel="noopener">Avisar no WhatsApp</a>
         <p id="aviso" hidden>Esta é uma prévia: o cadastro não foi salvo.</p>
       </div>
     </div>
@@ -154,12 +191,24 @@ footer a{padding-block:8px;margin-block:-8px}
 </div>
 
 <section class="lista"><div class="wrap">
-  <h2>O que você ganha entrando na lista</h2>
-  <div class="tres">
-    <div style="--c:var(--laranja);--t:var(--noite)"><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 4h26a6 6 0 0 1 6 6v26L38 66a7 7 0 0 1-10 0L6 44a7 7 0 0 1 0-10Z" fill="#2c1147"/><circle cx="56" cy="16" r="5" fill="#ff8b1f"/><path d="m27 47 16-18" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="33" r="5" fill="#fff"/><circle cx="43" cy="43" r="5" fill="#fff"/></svg><h3>Desconto</h3><p>Quem está na lista paga menos em 2027. É um desconto só para quem se inscreveu aqui.</p></div>
-    <div style="--c:var(--roxo);--t:#fff"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32" fill="#d3f09c"/><path d="M36 17v19l12 9" fill="none" stroke="#5b2a8c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Praticidade</h3><p>Menos uma coisa para resolver na sua semana, e mais tempo para o que você gosta.</p></div>
-    <div style="--c:var(--lime);--t:var(--deep)"><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 6c-13 0-19 9-19 20v14l-8 12h54l-8-12V26c0-11-6-20-19-20Z" fill="#1f7a35"/><path d="M27 57a9 9 0 0 0 18 0Z" fill="#ff8b1f"/></svg><h3>Aviso antes de todos</h3><p>A novidade chega no seu WhatsApp e no seu e-mail antes do anúncio geral.</p></div>
+  <h2>De que lado você quer estar em 2027?</h2>
+  <div class="lados">
+    <div class="dentro"><h3>Na lista</h3><ul>
+      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#ff8b1f"/><path d="m8.500 15.500 4.500 4.500 8.500-9.500" fill="none" stroke="#2c1147" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paga menos em 2027</span></li>
+      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#ff8b1f"/><path d="m8.500 15.500 4.500 4.500 8.500-9.500" fill="none" stroke="#2c1147" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fica sabendo primeiro</span></li>
+      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#ff8b1f"/><path d="m8.500 15.500 4.500 4.500 8.500-9.500" fill="none" stroke="#2c1147" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Recebe tudo no WhatsApp</span></li>
+    </ul></div>
+    <div class="fora"><h3>Fora da lista</h3><ul>
+      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#cdd2cb"/><path d="m10 10 10 10M20 10 10 20" stroke="#4a544c" stroke-width="3" stroke-linecap="round"/></svg><span>Paga o preço normal</span></li>
+      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#cdd2cb"/><path d="m10 10 10 10M20 10 10 20" stroke="#4a544c" stroke-width="3" stroke-linecap="round"/></svg><span>Descobre no anúncio geral</span></li>
+      <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#cdd2cb"/><path d="m10 10 10 10M20 10 10 20" stroke="#4a544c" stroke-width="3" stroke-linecap="round"/></svg><span>Precisa ficar de olho</span></li>
+    </ul></div>
   </div>
+</div></section>
+
+<section class="pratico"><div class="wrap">
+  <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#2c1147"/><circle cx="36" cy="36" r="27" fill="#fff"/><path d="M36 18v18l12 8" fill="none" stroke="#5b2a8c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div><h2>Menos uma coisa para resolver na sua semana</h2><p>É para isso que a novidade está sendo feita: mais praticidade para você, com desconto para quem chegar antes.</p></div>
 </div></section>
 
 <section class="duvidas"><div class="wrap">
@@ -172,6 +221,12 @@ footer a{padding-block:8px;margin-block:-8px}
   </div>
 </div></section>
 
+<section class="fim" id="fim"><div class="wrap">
+  <h2>Vai ficar de fora?</h2>
+  <p>Quem não estiver na lista paga o preço normal.</p>
+  <a class="btn" href="#lista" data-ir>Entrar na lista</a>
+</div></section>
+
 <footer><div class="wrap">
   <p>Frutalis, Três Lagoas, MS</p>
   <nav aria-label="Rodapé"><a href="https://www.instagram.com/frutalis.ms" target="_blank" rel="noopener">Instagram</a><a href="#privacidade" id="priv">Privacidade</a></nav>
@@ -180,16 +235,13 @@ footer a{padding-block:8px;margin-block:-8px}
 
 <a class="zap" href="https://wa.me/556792809542?text=Oi!%20Vim%20pela%20p%C3%A1gina%20de%202027." target="_blank" rel="noopener" aria-label="Falar com a Frutalis no WhatsApp"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.200Zm4.6-6.100c-.3-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.200-.3.200-.5.100a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.200-.4.700-1.300.1-.2 0-.3 0-.500l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.100-.7.300-.7.700-1 1.500-1 2.400.1 1 .5 2 1.100 2.800 1.300 1.900 2.900 3.300 5 4.100 1.800.7 2.500.7 3.300.5.600-.1 1.500-.6 1.700-1.200.2-.6.200-1.100.1-1.200 0-.100-.2-.200-.4-.300Z"/></svg></a>
 
+<a class="btn barra sai" href="#lista" data-ir>Quero pagar menos</a>
+
 <script>
 {
 const PREVIA = false; // true só na prévia fora do site: não envia o cadastro
 const $ = id => document.getElementById(id);
 const digits = s => s.replace(/\D/g, '');
-
-// Contagem no fuso de Três Lagoas; some quando 2027 começa
-const [a, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Campo_Grande' }).format(new Date()).split('-').map(Number);
-const falta = Math.round((Date.UTC(2027, 0, 1) - Date.UTC(a, m - 1, d)) / 864e5);
-if (falta > 0) $('dias').textContent = falta === 1 ? 'Falta 1 dia para 2027' : `Faltam ${falta} dias para 2027`;
 
 function fone() {
   let n = digits($('zap').value);
@@ -215,9 +267,23 @@ function checar(id) {
 }
 for (const id in regras) $(id).addEventListener(id === 'aceito' ? 'change' : 'input', () => { if ($(id).getAttribute('aria-invalid') === 'true') checar(id); });
 
-// No celular, o botão do WhatsApp sai da frente enquanto o formulário está na tela
-const olho = new IntersectionObserver(es => document.querySelector('.zap').classList.toggle('sai', es.at(-1).isIntersecting && !$('form').hidden), { rootMargin: '0px 0px -60px 0px' });
-olho.observe($('form'));
+// No celular: o WhatsApp sai da frente do formulário, e a barra leva até ele quando o botão de envio não está na tela
+const zap = document.querySelector('.zap'), barra = document.querySelector('.barra'), visto = {};
+function arrumar() {
+  const feito = $('form').hidden;
+  zap.classList.toggle('sai', !!visto.form && !feito);
+  barra.classList.toggle('sai', feito || !!visto.enviar || !!visto.fim || $('form').contains(document.activeElement));
+}
+const olho = new IntersectionObserver(es => { for (const e of es) visto[e.target.id] = e.isIntersecting; arrumar(); });
+for (const id of ['form', 'enviar', 'fim']) olho.observe($(id));
+$('form').addEventListener('focusin', arrumar);
+$('form').addEventListener('focusout', () => setTimeout(arrumar));
+
+for (const a of document.querySelectorAll('[data-ir]')) a.addEventListener('click', ev => {
+  ev.preventDefault();
+  $('lista').scrollIntoView();
+  if (!$('form').hidden) $('nome').focus({ preventScroll: true });
+});
 
 $('priv').addEventListener('click', () => { $('privacidade').open = true; });
 
@@ -238,16 +304,18 @@ $('form').addEventListener('submit', async ev => {
       if (!r.ok || !j.ok) throw new Error(j.error || 'Não foi possível salvar agora. Tente de novo em instantes.');
     }
     $('oi').textContent = `Pronto, ${nome.split(/\s+/)[0]}!`;
-    $('amigo').href = 'https://wa.me/?text=' + encodeURIComponent('A Frutalis está preparando uma novidade para 2027, e quem entra na lista garante desconto: https://frutalis.com.br/?utm_source=amigo');
+    $('amigo').href = 'https://wa.me/?text=' + encodeURIComponent('Entrei na lista da Frutalis para pagar menos em 2027. O desconto é só para quem se inscrever antes: https://frutalis.com.br/?utm_source=amigo');
     $('aviso').hidden = !PREVIA;
     $('form').hidden = true; $('form').reset();
     $('ok').hidden = false; $('ok').focus({ preventScroll: true });
     scrollTo({ top: 0 });
     $('cena').classList.add('abriu');
+    $('fim').hidden = true;
+    arrumar();
   } catch (e) {
     $('e-geral').textContent = e instanceof TypeError ? 'Sem conexão. Confira a internet e tente de novo.' : e.message;
   }
-  btn.disabled = false; btn.textContent = 'Quero meu desconto';
+  btn.disabled = false; btn.textContent = 'Quero pagar menos em 2027';
 });
 }
 </script>
