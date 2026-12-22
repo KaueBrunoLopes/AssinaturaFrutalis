@@ -104,13 +104,13 @@ O mesmo `public/app.js` roda como protótipo (dados de exemplo no navegador) qua
 ## Página de pré-lançamento (lista de 2027)
 
 - Página: `public/em-breve/index.html`. Enquanto `PRELANCAMENTO = "1"` no `wrangler.toml`, ela abre em `frutalis.com.br`. **No dia do lançamento, troque para `"0"`** e faça o deploy.
-- Para a equipe ver a plataforma antes do lançamento: `frutalis.com.br/?plataforma`. Não é uma senha, só um atalho.
+- Até lá, `functions/_middleware.js` manda para a lista quem não fez o login do painel, em qualquer endereço. A equipe entra em `frutalis.com.br/admin/` (depois do passo 4) e então vê a plataforma em `frutalis.com.br/?plataforma`. No Access, deixe a opção **Cookie Path Attribute** desligada, para o login valer no site todo.
 - A lista fecha em 31/01/2027 às 23h59 (Três Lagoas). A página encerra o formulário e a API recusa novos cadastros. Para mudar a data, altere `FECHA` em `functions/_lib/leads.js` e em `public/em-breve/index.html`, além dos textos da página.
 - Os inscritos ficam na tabela `leads` do D1. A API cria a tabela sozinha no primeiro cadastro, e ela entra nos backups.
 - Ver, buscar, apagar e baixar a planilha: `frutalis.com.br/admin/lista/` (depois do passo 4). Antes disso, use o Console do D1: `SELECT name, email, phone, source, created_at FROM leads ORDER BY created_at DESC;`
 - Para saber de onde veio cada inscrito, divulgue com `?utm_source=`, por exemplo `frutalis.com.br/?utm_source=instagram`.
 - Só para colocar esta página no ar bastam os passos 1, 2 e 3 do guia acima. Os segredos do Asaas e do Access podem ficar para depois.
-- Teste: `node tests/lista.mjs`, com `npm run dev` rodando.
+- Testes: `node tests/acesso.mjs` (sozinho) e `node tests/lista.mjs` (com `npm run dev` rodando).
 
 ## Créditos
 Frutas e legumes 3D: Poly Haven (CC0). Uma solução Tooru.
