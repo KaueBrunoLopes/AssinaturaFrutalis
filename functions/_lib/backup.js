@@ -1,9 +1,11 @@
 // Cópia completa do banco e restauração
 import { now } from './util.js';
+import { ensureLeads } from './leads.js';
 
-export const TABLES = ['subs', 'payments', 'marks', 'kv', 'events', 'audit'];
+export const TABLES = ['subs', 'payments', 'marks', 'kv', 'events', 'audit', 'leads'];
 
 export async function dumpAll(env) {
+  await ensureLeads(env);
   const out = { app: 'frutalis', version: 1, at: now(), tables: {} };
   for (const t of TABLES) {
     const { results } = await env.DB.prepare(`SELECT * FROM ${t}`).all();
@@ -13,6 +15,7 @@ export async function dumpAll(env) {
 }
 
 export async function restoreAll(env, dump) {
+  await ensureLeads(env);
   const st = [];
   for (const t of TABLES) {
     const rows = dump.tables?.[t];

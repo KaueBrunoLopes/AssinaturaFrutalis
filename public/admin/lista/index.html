@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de pré-lançamento</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/logo.png">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f3faef;color:#14391f;font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 60px}
+h1{font:800 34px/1.1 Fraunces,Georgia,serif;margin:0 0 4px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+input{flex:1 1 220px;font:inherit;min-height:46px;padding:0 14px;border:1.5px solid #cfe0c8;border-radius:12px;background:#fff;color:inherit}
+a.btn,button{font:inherit;font-weight:700;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#1f7a35;color:#fff;text-decoration:none;cursor:pointer}
+button{background:none;color:#a81522;padding:0 10px}
+:focus-visible{outline:3px solid #8bcf4a;outline-offset:2px}
+ul{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #e2ecdd;border-radius:18px}
+li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto auto;gap:6px 16px;align-items:center;padding:12px 18px;border-top:1px solid #e2ecdd}
+li:first-child{border:0}
+span{overflow-wrap:anywhere}small{display:block;color:#5b6b5e}
+@media(max-width:700px){li{grid-template-columns:minmax(0,1fr) auto}li span{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+<h1>Lista de pré-lançamento</h1>
+<p id="count" role="status">Carregando...</p>
+<div class="bar"><input id="q" type="search" placeholder="Buscar por nome, e-mail ou WhatsApp" aria-label="Buscar"><a class="btn" href="/api/admin/lista?csv=1">Baixar planilha</a></div>
+<ul id="rows" hidden></ul>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+let leads = [];
+const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text }, props);
+const fone = p => p.replace(/^(\d\d)(\d+)(\d{4})$/, '($1) $2-$3');
+function draw() {
+  const q = $('q').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  const list = leads.filter(l => !q || `${l.name} ${l.email}`.toLowerCase().includes(q) || (qd && l.phone.includes(qd)));
+  $('count').textContent = leads.length ? `${leads.length} ${leads.length === 1 ? 'inscrito' : 'inscritos'}${q ? `, ${list.length} na busca` : ''}` : 'Ninguém se inscreveu ainda.';
+  $('rows').hidden = !list.length;
+  $('rows').replaceChildren(...list.map(l => {
+    const li = el('li', ''), who = el('span', l.name), mail = el('span', l.email);
+    who.append(el('small', new Date(l.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + (l.source ? ` · ${l.source}` : '')));
+    const del = el('button', 'Apagar', { type: 'button', ariaLabel: `Apagar ${l.name}` });
+    del.onclick = async () => {
+      if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'Confirmar?'; setTimeout(() => { del.dataset.sure = ''; del.textContent = 'Apagar'; }, 4000); return; }
+      const r = await fetch('/api/admin/lista?id=' + encodeURIComponent(l.id), { method: 'DELETE' });
+      if (r.ok) { leads = leads.filter(x => x !== l); draw(); } else del.textContent = 'Não apagou';
+    };
+    li.append(who, mail, el('a', fone(l.phone), { className: 'btn', href: 'https://wa.me/55' + l.phone, target: '_blank', rel: 'noopener' }), del);
+    return li;
+  }));
+}
+$('q').oninput = draw;
+fetch('/api/admin/lista').then(r => r.json()).then(j => { if (!j.ok) throw Error(j.error); leads = j.leads; draw(); })
+  .catch(e => { $('count').textContent = 'Não foi possível carregar: ' + e.message; });
+}
+</script>
+</body>
+</html>

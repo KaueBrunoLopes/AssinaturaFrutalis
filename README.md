@@ -101,5 +101,15 @@ SITE_URL=http://127.0.0.1:8788
 
 O mesmo `public/app.js` roda como protótipo (dados de exemplo no navegador) quando a página não tem `<meta name="frutalis-mode" content="live">`.
 
+## Página de pré-lançamento (lista de 2027)
+
+- Página: `public/em-breve/index.html`. Enquanto `PRELANCAMENTO = "1"` no `wrangler.toml`, ela abre em `frutalis.com.br`. **No dia do lançamento, troque para `"0"`** e faça o deploy.
+- Para a equipe ver a plataforma antes do lançamento: `frutalis.com.br/?plataforma`. Não é uma senha, só um atalho.
+- Os inscritos ficam na tabela `leads` do D1. A API cria a tabela sozinha no primeiro cadastro, e ela entra nos backups.
+- Ver, buscar, apagar e baixar a planilha: `frutalis.com.br/admin/lista/` (depois do passo 4). Antes disso, use o Console do D1: `SELECT name, email, phone, source, created_at FROM leads ORDER BY created_at DESC;`
+- Para saber de onde veio cada inscrito, divulgue com `?utm_source=`, por exemplo `frutalis.com.br/?utm_source=instagram`.
+- Só para colocar esta página no ar bastam os passos 1, 2 e 3 do guia acima. Os segredos do Asaas e do Access podem ficar para depois.
+- Teste: `node tests/lista.mjs`, com `npm run dev` rodando.
+
 ## Créditos
 Frutas e legumes 3D: Poly Haven (CC0). Uma solução Tooru.
